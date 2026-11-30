@@ -33,8 +33,7 @@
         margin: 0 !important;
         padding: 0 !important;
         width: 210mm !important;
-        height: auto !important;
-        overflow: visible !important;
+        height: 297mm !important;
         background: #ffffff !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
@@ -54,13 +53,13 @@
         margin: 0 !important;
         padding: 0 !important;
       }
-      #billing-main-view section:first-child,
-      #billing-main-view section:nth-child(2) > div:first-child,
-      #billing-main-view > section:not(:first-child) {
+      #billing-main-view > div > section:first-child,
+      #billing-main-view > div > section:nth-child(2) > div:first-child,
+      #billing-main-view > section {
         display: none !important;
       }
-      #billing-main-view section:nth-child(2),
-      #billing-main-view section:nth-child(2) > div:nth-child(2) {
+      #billing-main-view > div > section:nth-child(2),
+      #billing-main-view > div > section:nth-child(2) > div:nth-child(2) {
         display: block !important;
         margin: 0 !important;
         padding: 0 !important;
@@ -68,6 +67,7 @@
         box-shadow: none !important;
         overflow: visible !important;
         border-radius: 0 !important;
+        width: 210mm !important;
       }
       #print-area {
         position: static !important;
@@ -82,19 +82,19 @@
       .hms-page-sheet {
         width: 210mm !important;
         max-width: 210mm !important;
-        height: 296mm !important;
-        min-height: 296mm !important;
-        max-height: 296mm !important;
+        height: 288mm !important;
+        min-height: 288mm !important;
+        max-height: 288mm !important;
         overflow: hidden !important;
         margin: 0 !important;
-        padding: 8mm 10mm !important;
+        padding: 7mm 9mm !important;
         page-break-after: always;
         break-after: page;
         page-break-inside: avoid;
         break-inside: avoid;
         position: relative;
         background: #ffffff !important;
-        box-sizing: border-box;
+        box-sizing: border-box !important;
         border: none !important;
         display: flex !important;
         flex-direction: column !important;
@@ -102,9 +102,6 @@
       }
       .hms-page-sheet:last-child,
       .hms-page-sheet:only-child {
-        height: 294mm !important;
-        min-height: 294mm !important;
-        max-height: 294mm !important;
         page-break-after: auto !important;
         break-after: auto !important;
       }
@@ -4495,100 +4492,122 @@
         return;
       }
 
-      // True 600 DPI on A4 Portrait (210mm x 297mm -> 4961px x 7016px at 600 DPI; CSS 96 DPI * 6.25 = 600 DPI)
       const targetW = 210;
       const targetH = 297;
-      const dpiScale = 6.25;
-      const pdf = new jsPDFConstructor({ unit: 'mm', format: [targetW, targetH], orientation: 'portrait', compress: true });
-      const sheetList = Array.from(sheets).filter(s => s && s.innerText && s.innerText.trim().length > 0);
+      // 794px CSS width * 5.25 scale = 4168px wide (~505 DPI crisp zoom) at 0.78 JPEG quality => ~450KB - 680KB compact file size
+      const renderWidthPx = 794;
+      const renderHeightPx = 1123;
+      const dpiScale = 5.25;
 
-      // Offscreen A4 container at exact 210mm width so mobile/narrow screens never squeeze or distort layout
-      const host = document.createElement('div');
-      host.style.position = 'fixed';
-      host.style.left = '-10000px';
-      host.style.top = '0';
-      host.style.width = `${targetW}mm`;
-      host.style.background = '#ffffff';
-      host.style.zIndex = '-1';
-      document.body.appendChild(host);
-
-      let chain = Promise.resolve();
-      sheetList.forEach((sheet, idx) => {
-        chain = chain.then(() => {
-          const clone = sheet.cloneNode(true);
-          clone.classList.remove('border-t-2', 'border-dashed', 'border-slate-300', 'p-6', 'min-h-[275mm]');
-          clone.style.boxSizing = 'border-box';
-          clone.style.width = `${targetW}mm`;
-          clone.style.maxWidth = `${targetW}mm`;
-          clone.style.minHeight = `${targetH}mm`;
-          clone.style.height = 'auto';
-          clone.style.margin = '0';
-          clone.style.padding = '8mm 10mm';
-          clone.style.background = '#ffffff';
-          clone.style.display = 'flex';
-          clone.style.flexDirection = 'column';
-          clone.style.justifyContent = 'space-between';
-
-          host.innerHTML = '';
-          host.appendChild(clone);
-
-          // If content slightly exceeds 297mm (e.g., many rooms + food + services), tighten vertical spacing gracefully so it stays full-width on 1 A4 sheet
-          const pxPerMm = clone.offsetWidth / targetW;
-          const maxSheetPx = targetH * pxPerMm;
-          if (clone.scrollHeight > maxSheetPx) {
-            clone.style.padding = '6mm 9mm';
-            clone.querySelectorAll('.mt-6, .mt-4, .py-3, .pb-4').forEach(el => {
-              el.style.marginTop = '6px';
-              el.style.paddingTop = '6px';
-              el.style.paddingBottom = '6px';
-            });
-          }
-
-          return html2pdf()
-            .set({
-              margin: 0,
-              image: { type: 'jpeg', quality: 0.96 },
-              html2canvas: {
-                scale: dpiScale,
-                dpi: 600,
-                useCORS: true,
-                backgroundColor: '#ffffff',
-                width: clone.offsetWidth,
-                windowWidth: clone.offsetWidth,
-                scrollX: 0,
-                scrollY: 0
-              },
-              jsPDF: { unit: 'mm', format: [targetW, targetH], orientation: 'portrait' }
-            })
-            .from(clone)
-            .toCanvas()
-            .get('canvas')
-            .then(canvas => {
-              if (idx > 0) pdf.addPage([targetW, targetH], 'portrait');
-              const imgData = canvas.toDataURL('image/jpeg', 0.96);
-              const imgRatio = canvas.height / canvas.width;
-              let drawW = targetW;
-              let drawH = targetW * imgRatio;
-              // Stretch to fill full A4 width (210mm) and exact A4 height (297mm) without spilling onto a blank extra page
-              if (drawH > targetH) {
-                drawH = targetH;
-              }
-              pdf.addImage(imgData, 'JPEG', 0, 0, drawW, drawH, undefined, 'FAST');
-            });
-        });
+      const pdf = new jsPDFConstructor({
+        unit: 'mm',
+        format: [targetW, targetH],
+        orientation: 'portrait',
+        compress: true
       });
 
-      chain
-        .then(() => {
-          if (host.parentNode) host.parentNode.removeChild(host);
-          pdf.save(filename);
-          if (onDone) onDone();
-        })
-        .catch(() => {
-          if (host.parentNode) host.parentNode.removeChild(host);
-          printInvoice();
-          if (onDone) onDone();
+      const sheetList = Array.from(sheets).filter(s => s && s.innerText && s.innerText.trim().length > 0);
+
+      // Isolated A4 wrapper so mobile/narrow screens never squeeze or overlap columns
+      const host = document.createElement('div');
+      host.style.cssText = `
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: ${renderWidthPx}px;
+        min-width: ${renderWidthPx}px;
+        max-width: ${renderWidthPx}px;
+        background: #ffffff;
+        z-index: -9999;
+        opacity: 0;
+        pointer-events: none;
+        overflow: visible;
+      `;
+      document.body.appendChild(host);
+
+      const fontsReady = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
+
+      fontsReady.then(() => {
+        let chain = Promise.resolve();
+        sheetList.forEach((sheet, idx) => {
+          chain = chain.then(() => {
+            const clone = sheet.cloneNode(true);
+            clone.classList.remove('border-t-2', 'border-dashed', 'border-slate-300', 'p-6', 'min-h-[275mm]');
+            clone.style.cssText = `
+              box-sizing: border-box;
+              width: ${renderWidthPx}px;
+              min-width: ${renderWidthPx}px;
+              max-width: ${renderWidthPx}px;
+              min-height: ${renderHeightPx}px;
+              height: auto;
+              margin: 0;
+              padding: 28px 34px;
+              background: #ffffff;
+              color: #1e293b;
+              display: flex;
+              flex-direction: column;
+              justify-content: space-between;
+              position: relative;
+            `;
+
+            host.innerHTML = '';
+            host.appendChild(clone);
+
+            if (clone.scrollHeight > renderHeightPx) {
+              clone.style.padding = '20px 30px';
+              clone.querySelectorAll('.mt-6, .mt-4, .py-3, .pb-4').forEach(el => {
+                el.style.marginTop = '6px';
+                el.style.paddingTop = '6px';
+                el.style.paddingBottom = '6px';
+              });
+            }
+
+            host.style.opacity = '1';
+
+            return html2pdf()
+              .set({
+                margin: 0,
+                image: { type: 'jpeg', quality: 0.78 },
+                html2canvas: {
+                  scale: dpiScale,
+                  useCORS: true,
+                  allowTaint: true,
+                  backgroundColor: '#ffffff',
+                  width: renderWidthPx,
+                  height: Math.max(renderHeightPx, clone.scrollHeight),
+                  windowWidth: renderWidthPx,
+                  scrollX: 0,
+                  scrollY: 0
+                },
+                jsPDF: { unit: 'mm', format: [targetW, targetH], orientation: 'portrait' }
+              })
+              .from(clone)
+              .toCanvas()
+              .get('canvas')
+              .then(canvas => {
+                host.style.opacity = '0';
+                if (idx > 0) pdf.addPage([targetW, targetH], 'portrait');
+                const imgData = canvas.toDataURL('image/jpeg', 0.78);
+                const imgRatio = canvas.height / canvas.width;
+                const drawW = targetW;
+                const drawH = Math.min(targetH, targetW * imgRatio);
+                pdf.addImage(imgData, 'JPEG', 0, 0, drawW, drawH, undefined, 'MEDIUM');
+              });
+          });
         });
+
+        return chain;
+      })
+      .then(() => {
+        if (host.parentNode) host.parentNode.removeChild(host);
+        pdf.save(filename);
+        if (onDone) onDone();
+      })
+      .catch(() => {
+        if (host.parentNode) host.parentNode.removeChild(host);
+        printInvoice();
+        if (onDone) onDone();
+      });
     }
 
     function printInvoice() {
