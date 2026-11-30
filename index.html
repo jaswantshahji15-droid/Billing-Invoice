@@ -49,18 +49,23 @@
         max-width: 210mm !important;
         width: 210mm !important;
       }
+      #billing-main-view > section,
+      #saved-records-section,
+      #billing-form-section,
+      #preview-toolbar {
+        display: none !important;
+      }
       #billing-main-view > div {
         display: block !important;
         margin: 0 !important;
         padding: 0 !important;
       }
-      #billing-main-view section:first-child,
-      #billing-main-view section:nth-child(2) > div:first-child,
-      #billing-main-view > section:not(:first-child) {
+      #billing-main-view > div > section:first-child,
+      #billing-main-view > div > section:nth-child(2) > div:first-child {
         display: none !important;
       }
-      #billing-main-view section:nth-child(2),
-      #billing-main-view section:nth-child(2) > div:nth-child(2) {
+      #billing-main-view > div > section:nth-child(2),
+      #billing-main-view > div > section:nth-child(2) > div:nth-child(2) {
         display: block !important;
         margin: 0 !important;
         padding: 0 !important;
@@ -82,27 +87,27 @@
       .hms-page-sheet {
         width: 210mm !important;
         max-width: 210mm !important;
-        height: 296mm !important;
-        min-height: 296mm !important;
-        max-height: 296mm !important;
+        height: 296.5mm !important;
+        min-height: 296.5mm !important;
+        max-height: 296.5mm !important;
         overflow: hidden !important;
         margin: 0 !important;
-        padding: 9mm 11mm !important;
-        page-break-after: always;
-        break-after: page;
-        page-break-inside: avoid;
-        break-inside: avoid;
+        padding: 8.5mm 10.5mm !important;
+        page-break-after: always !important;
+        break-after: page !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
         position: relative;
         background: #ffffff !important;
-        box-sizing: border-box;
+        box-sizing: border-box !important;
         border: none !important;
         display: flex !important;
         flex-direction: column !important;
         justify-content: space-between !important;
       }
       .hms-page-sheet:last-child {
-        page-break-after: auto !important;
-        break-after: auto !important;
+        page-break-after: avoid !important;
+        break-after: avoid !important;
       }
     }
 
@@ -449,14 +454,22 @@
       <!-- RIGHT: Live Invoice Preview & Crisp A4 Full PDF Controls -->
       <section class="lg:col-span-6 space-y-3">
         <!-- Action Toolbar -->
-        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-3 flex flex-wrap items-center justify-between gap-2">
+        <div id="preview-toolbar" class="bg-white rounded-xl shadow-sm border border-slate-200 p-3 flex flex-wrap items-center justify-between gap-2">
           <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Live Tax Invoice Preview (A4 Full)</span>
           <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-1 bg-slate-100 border border-slate-300 rounded-lg px-2 py-1">
+              <label for="pdfDpiSelect" class="text-[11px] font-bold text-slate-700">PDF DPI:</label>
+              <select id="pdfDpiSelect" class="bg-transparent text-xs font-extrabold text-rose-700 focus:outline-none cursor-pointer">
+                <option value="600" selected>600 DPI (Ultra HD)</option>
+                <option value="300">300 DPI (High)</option>
+                <option value="200">200 DPI (Standard)</option>
+              </select>
+            </div>
             <button type="button" onclick="refreshSoftwareData(this)" class="bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition">
               🔄 Refresh
             </button>
-            <button type="button" onclick="downloadCurrentPDF()" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold px-3.5 py-1.5 rounded-lg transition">
-              📄 Save PDF (A4 Full HD)
+            <button type="button" id="btn-save-pdf-hd" onclick="downloadCurrentPDF()" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold px-3.5 py-1.5 rounded-lg transition">
+              📄 Save PDF (600 DPI)
             </button>
             <button type="button" onclick="printInvoice()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-3.5 py-1.5 rounded-lg transition">
               🖨️ Print A4 Full
@@ -472,7 +485,7 @@
     </div>
 
     <!-- BOTTOM: Saved Guest Records Table + Room Category Booking Details View -->
-    <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
+    <section id="saved-records-section" class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="text-base font-bold text-slate-800">Saved Guest Records — <span id="active-filter-label" class="text-amber-700">All Rooms</span></h2>
@@ -4387,14 +4400,28 @@
       const d = getFormData();
       const m = calculateMetrics(d);
       const allRows = buildInvoiceParticularRows(d, m);
-      const rowsPerPage = 14;
+      const regularPageRows = 16;
+      const lastPageMaxRows = 9;
       const chunks = [];
 
       if (allRows.length === 0) {
         chunks.push([]);
       } else {
-        for (let i = 0; i < allRows.length; i += rowsPerPage) {
-          chunks.push(allRows.slice(i, i + rowsPerPage));
+        let cursor = 0;
+        while (cursor < allRows.length) {
+          const remaining = allRows.length - cursor;
+          if (remaining <= lastPageMaxRows) {
+            chunks.push(allRows.slice(cursor));
+            cursor = allRows.length;
+          } else if (remaining <= regularPageRows) {
+            // Split so summary + signature always fit cleanly on the last A4 sheet without overflowing onto a blank page
+            const take = Math.max(1, remaining - 4);
+            chunks.push(allRows.slice(cursor, cursor + take));
+            cursor += take;
+          } else {
+            chunks.push(allRows.slice(cursor, cursor + regularPageRows));
+            cursor += regularPageRows;
+          }
         }
       }
 
@@ -4482,7 +4509,8 @@
     function downloadCurrentPDF(onDone) {
       const sheets = renderMultiPageInvoice();
       const baseName = getGuestFileBaseName();
-      const filename = `${baseName}_A4_Full.pdf`;
+      const selectedDpi = parseInt(document.getElementById('pdfDpiSelect')?.value || '600', 10) || 600;
+      const filename = `${baseName}_A4_${selectedDpi}DPI.pdf`;
       const jsPDFConstructor = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : window.jsPDF;
 
       if (typeof html2pdf === 'undefined' || !jsPDFConstructor) {
@@ -4491,76 +4519,106 @@
         return;
       }
 
+      const saveBtn = document.getElementById('btn-save-pdf-hd');
+      const origBtnHtml = saveBtn ? saveBtn.innerHTML : '';
+      if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.innerHTML = `⏳ Generating ${selectedDpi} DPI PDF...`;
+      }
+
+      // Exact A4 dimensions: 210mm x 297mm (at 96 CSS DPI, 210mm = 793.7px; 600 DPI = 6.25x scale -> ~4960x7015px)
       const targetW = 210;
       const targetH = 297;
-      const pdf = new jsPDFConstructor({ unit: 'mm', format: [targetW, targetH], orientation: 'portrait', compress: true });
+      const renderScale = Math.min(6.25, Math.max(2.5, selectedDpi / 96));
+      // Balanced JPEG quality at high pixel density keeps text razor-sharp on zoom while keeping file size compact (under ~1.5-2.5 MB)
+      const jpegQuality = selectedDpi >= 600 ? 0.86 : (selectedDpi >= 300 ? 0.90 : 0.92);
+
+      const pdf = new jsPDFConstructor({
+        unit: 'mm',
+        format: [targetW, targetH],
+        orientation: 'portrait',
+        compress: true
+      });
+
       const sheetList = Array.from(sheets).filter(s => s && s.innerText && s.innerText.trim().length > 0);
+
+      // Offscreen fixed A4 staging container so browser viewport width never distorts layout or creates extra blank pages
+      const stageHost = document.createElement('div');
+      stageHost.style.position = 'fixed';
+      stageHost.style.left = '-10000px';
+      stageHost.style.top = '0';
+      stageHost.style.width = `${targetW}mm`;
+      stageHost.style.background = '#ffffff';
+      stageHost.style.zIndex = '-9999';
+      document.body.appendChild(stageHost);
 
       let chain = Promise.resolve();
       sheetList.forEach((sheet, idx) => {
         chain = chain.then(() => {
-          const origWidth = sheet.style.width;
-          const origMaxWidth = sheet.style.maxWidth;
-          const origMinHeight = sheet.style.minHeight;
-          const origHeight = sheet.style.height;
-          const origPadding = sheet.style.padding;
-          const origBoxSizing = sheet.style.boxSizing;
+          const clone = sheet.cloneNode(true);
+          clone.classList.remove('border-t-2', 'border-dashed', 'border-slate-300');
+          clone.style.boxSizing = 'border-box';
+          clone.style.width = `${targetW}mm`;
+          clone.style.maxWidth = `${targetW}mm`;
+          clone.style.height = `${targetH}mm`;
+          clone.style.minHeight = `${targetH}mm`;
+          clone.style.maxHeight = `${targetH}mm`;
+          clone.style.overflow = 'hidden';
+          clone.style.margin = '0';
+          clone.style.padding = '8.5mm 10.5mm';
+          clone.style.background = '#ffffff';
+          clone.style.display = 'flex';
+          clone.style.flexDirection = 'column';
+          clone.style.justifyContent = 'space-between';
 
-          sheet.style.boxSizing = 'border-box';
-          sheet.style.width = `${targetW}mm`;
-          sheet.style.maxWidth = `${targetW}mm`;
-          sheet.style.minHeight = `${targetH}mm`;
-          sheet.style.height = 'auto';
-          sheet.style.padding = '9mm 11mm';
+          stageHost.innerHTML = '';
+          stageHost.appendChild(clone);
 
           return html2pdf()
             .set({
               margin: 0,
-              image: { type: 'jpeg', quality: 0.96 },
-              html2canvas: { scale: 2.2, useCORS: true, backgroundColor: '#ffffff', scrollX: 0, scrollY: 0 },
-              jsPDF: { unit: 'mm', format: [targetW, targetH], orientation: 'portrait' }
+              image: { type: 'jpeg', quality: jpegQuality },
+              html2canvas: {
+                scale: renderScale,
+                useCORS: true,
+                allowTaint: true,
+                backgroundColor: '#ffffff',
+                logging: false,
+                letterRendering: true,
+                scrollX: 0,
+                scrollY: 0,
+                windowWidth: clone.scrollWidth || 794,
+                windowHeight: clone.scrollHeight || 1123
+              },
+              jsPDF: { unit: 'mm', format: [targetW, targetH], orientation: 'portrait', compress: true }
             })
-            .from(sheet)
+            .from(clone)
             .toCanvas()
             .get('canvas')
             .then(canvas => {
-              sheet.style.width = origWidth;
-              sheet.style.maxWidth = origMaxWidth;
-              sheet.style.minHeight = origMinHeight;
-              sheet.style.height = origHeight;
-              sheet.style.padding = origPadding;
-              sheet.style.boxSizing = origBoxSizing;
-
               if (idx > 0) pdf.addPage([targetW, targetH], 'portrait');
-              const imgData = canvas.toDataURL('image/jpeg', 0.96);
-              const imgRatio = canvas.height / canvas.width;
-              let drawW = targetW;
-              let drawH = targetW * imgRatio;
-              if (drawH > targetH) {
-                drawH = targetH;
-                drawW = targetH / imgRatio;
-              }
-              const offsetX = Math.max(0, (targetW - drawW) / 2);
-              pdf.addImage(imgData, 'JPEG', offsetX, 0, drawW, drawH, undefined, 'FAST');
-            })
-            .catch(err => {
-              sheet.style.width = origWidth;
-              sheet.style.maxWidth = origMaxWidth;
-              sheet.style.minHeight = origMinHeight;
-              sheet.style.height = origHeight;
-              sheet.style.padding = origPadding;
-              sheet.style.boxSizing = origBoxSizing;
-              throw err;
+              const imgData = canvas.toDataURL('image/jpeg', jpegQuality);
+              pdf.addImage(imgData, 'JPEG', 0, 0, targetW, targetH, `page_${idx + 1}`, 'MEDIUM');
             });
         });
       });
 
       chain
         .then(() => {
+          stageHost.remove();
+          if (saveBtn) {
+            saveBtn.disabled = false;
+            saveBtn.innerHTML = origBtnHtml;
+          }
           pdf.save(filename);
           if (onDone) onDone();
         })
         .catch(() => {
+          stageHost.remove();
+          if (saveBtn) {
+            saveBtn.disabled = false;
+            saveBtn.innerHTML = origBtnHtml;
+          }
           printInvoice();
           if (onDone) onDone();
         });
