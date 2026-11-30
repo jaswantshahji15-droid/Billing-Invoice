@@ -25,15 +25,16 @@
 
     @page {
       size: A4 portrait;
-      margin: 0;
+      margin: 6mm 8mm;
     }
 
     @media print {
       html, body {
         margin: 0 !important;
         padding: 0 !important;
-        width: 210mm !important;
-        height: 297mm !important;
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
         background: #ffffff !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
@@ -45,8 +46,9 @@
         display: block !important;
         margin: 0 !important;
         padding: 0 !important;
-        max-width: 210mm !important;
-        width: 210mm !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        height: auto !important;
       }
       #billing-main-view > div {
         display: block !important;
@@ -67,12 +69,12 @@
         box-shadow: none !important;
         overflow: visible !important;
         border-radius: 0 !important;
-        width: 210mm !important;
+        width: 100% !important;
       }
       #print-area {
         position: static !important;
-        width: 210mm !important;
-        max-width: 210mm !important;
+        width: 100% !important;
+        max-width: 100% !important;
         margin: 0 !important;
         padding: 0 !important;
         box-shadow: none !important;
@@ -80,18 +82,18 @@
         background: #ffffff !important;
       }
       .hms-page-sheet {
-        width: 210mm !important;
-        max-width: 210mm !important;
-        height: 288mm !important;
-        min-height: 288mm !important;
-        max-height: 288mm !important;
-        overflow: hidden !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        height: auto !important;
+        min-height: 278mm !important;
+        max-height: none !important;
+        overflow: visible !important;
         margin: 0 !important;
-        padding: 7mm 9mm !important;
-        page-break-after: always;
-        break-after: page;
-        page-break-inside: avoid;
-        break-inside: avoid;
+        padding: 2mm 3mm !important;
+        page-break-after: always !important;
+        break-after: page !important;
+        page-break-inside: auto !important;
+        break-inside: auto !important;
         position: relative;
         background: #ffffff !important;
         box-sizing: border-box !important;
@@ -104,6 +106,11 @@
       .hms-page-sheet:only-child {
         page-break-after: auto !important;
         break-after: auto !important;
+      }
+      .hms-summary-block,
+      .hms-footer-block {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
       }
     }
 
@@ -1322,9 +1329,16 @@
     }
 
     function getGuestFileBaseName() {
-      const rawGuest = (document.getElementById('customerName').value || 'Guest').trim();
+      const inputEl = document.getElementById('customerName');
+      let rawGuest = inputEl ? (inputEl.value || '').trim() : '';
+      if (!rawGuest) {
+        const invVal = (document.getElementById('invoiceNo')?.value || '').trim();
+        const rec = invVal ? records.find(r => (r.invoiceNo || '').trim() === invVal) : null;
+        if (rec && rec.customerName) rawGuest = rec.customerName.trim();
+      }
+      if (!rawGuest) rawGuest = 'Guest';
       const cleanGuest = rawGuest.replace(/[\/:*?"<>|]+/g, '').replace(/\s+/g, '_') || 'Guest';
-      const rawInv = (document.getElementById('invoiceNo').value || '').trim().replace(/[\/:*?"<>|]+/g, '').replace(/\s+/g, '_');
+      const rawInv = (document.getElementById('invoiceNo')?.value || '').trim().replace(/[\/:*?"<>|]+/g, '').replace(/\s+/g, '_');
       return rawInv ? `${cleanGuest}_Inv_${rawInv}` : cleanGuest;
     }
 
@@ -4171,7 +4185,7 @@
         : '';
 
       const summarySectionHtml = isLastPage ? `
-        <div class="mt-4 pt-3 border-t border-slate-300 grid grid-cols-2 gap-4 text-xs">
+        <div class="hms-summary-block mt-4 pt-3 border-t border-slate-300 grid grid-cols-2 gap-4 text-xs">
           <div class="bg-slate-50 p-2.5 space-y-1 rounded border border-slate-200">
             <p class="font-bold text-slate-700 underline">Room Tariff Tax Breakdown (Inclusive)</p>
             ${perRoomTaxBreakdownHtml}
@@ -4362,7 +4376,7 @@
             ${summarySectionHtml}
           </div>
 
-          <div class="mt-6 pt-4 text-[11px] border-t border-slate-200 grid grid-cols-3 items-end gap-2 text-slate-500">
+          <div class="hms-footer-block mt-6 pt-4 text-[11px] border-t border-slate-200 grid grid-cols-3 items-end gap-2 text-slate-500">
             <div>
               <p class="font-semibold text-slate-700">${escapeHtml(footerGreeting)}</p>
               <p class="whitespace-pre-line">${escapeHtml(footerTerms)}</p>
@@ -4388,14 +4402,29 @@
       const d = getFormData();
       const m = calculateMetrics(d);
       const allRows = buildInvoiceParticularRows(d, m);
-      const rowsPerPage = 14;
+
+      const hasExtraServices = (m.srvSub > 0 || m.srvTax > 0);
+      const maxRowsWithSummary = hasExtraServices ? 4 : 6;
+      const maxRowsWithoutSummary = 13;
       const chunks = [];
 
       if (allRows.length === 0) {
         chunks.push([]);
       } else {
-        for (let i = 0; i < allRows.length; i += rowsPerPage) {
-          chunks.push(allRows.slice(i, i + rowsPerPage));
+        let idx = 0;
+        while (idx < allRows.length) {
+          const remaining = allRows.length - idx;
+          if (remaining <= maxRowsWithSummary) {
+            chunks.push(allRows.slice(idx));
+            break;
+          } else {
+            const take = Math.min(maxRowsWithoutSummary, remaining);
+            chunks.push(allRows.slice(idx, idx + take));
+            idx += take;
+          }
+        }
+        if (chunks[chunks.length - 1].length > maxRowsWithSummary) {
+          chunks.push([]);
         }
       }
 
@@ -4494,10 +4523,10 @@
 
       const targetW = 210;
       const targetH = 297;
-      // 794px CSS width * 5.25 scale = 4168px wide (~505 DPI crisp zoom) at 0.78 JPEG quality => ~450KB - 680KB compact file size
+      // 794px CSS width * 5.0 scale = 3970px wide (~480 DPI crisp zoom) at 0.80 JPEG quality => ~450KB - 700KB compact file size
       const renderWidthPx = 794;
       const renderHeightPx = 1123;
-      const dpiScale = 5.25;
+      const dpiScale = 5.0;
 
       const pdf = new jsPDFConstructor({
         unit: 'mm',
@@ -4508,20 +4537,22 @@
 
       const sheetList = Array.from(sheets).filter(s => s && s.innerText && s.innerText.trim().length > 0);
 
-      // Isolated A4 wrapper so mobile/narrow screens never squeeze or overlap columns
+      // Isolated A4 wrapper anchored cleanly at (0,0) so mobile/narrow viewports never shift or clip left/bottom edges
       const host = document.createElement('div');
       host.style.cssText = `
-        position: fixed;
+        position: absolute;
         left: 0;
         top: 0;
         width: ${renderWidthPx}px;
         min-width: ${renderWidthPx}px;
         max-width: ${renderWidthPx}px;
         background: #ffffff;
-        z-index: -9999;
-        opacity: 0;
+        z-index: 99999;
+        opacity: 1;
         pointer-events: none;
         overflow: visible;
+        margin: 0;
+        padding: 0;
       `;
       document.body.appendChild(host);
 
@@ -4541,7 +4572,7 @@
               min-height: ${renderHeightPx}px;
               height: auto;
               margin: 0;
-              padding: 28px 34px;
+              padding: 26px 32px;
               background: #ffffff;
               color: #1e293b;
               display: flex;
@@ -4554,28 +4585,31 @@
             host.appendChild(clone);
 
             if (clone.scrollHeight > renderHeightPx) {
-              clone.style.padding = '20px 30px';
+              clone.style.padding = '18px 26px';
               clone.querySelectorAll('.mt-6, .mt-4, .py-3, .pb-4').forEach(el => {
-                el.style.marginTop = '6px';
-                el.style.paddingTop = '6px';
-                el.style.paddingBottom = '6px';
+                el.style.marginTop = '5px';
+                el.style.paddingTop = '5px';
+                el.style.paddingBottom = '5px';
               });
             }
 
-            host.style.opacity = '1';
+            const finalCaptureHeight = Math.max(renderHeightPx, clone.scrollHeight + 8);
 
             return html2pdf()
               .set({
                 margin: 0,
-                image: { type: 'jpeg', quality: 0.78 },
+                image: { type: 'jpeg', quality: 0.80 },
                 html2canvas: {
                   scale: dpiScale,
                   useCORS: true,
                   allowTaint: true,
                   backgroundColor: '#ffffff',
                   width: renderWidthPx,
-                  height: Math.max(renderHeightPx, clone.scrollHeight),
+                  height: finalCaptureHeight,
                   windowWidth: renderWidthPx,
+                  windowHeight: finalCaptureHeight,
+                  x: 0,
+                  y: 0,
                   scrollX: 0,
                   scrollY: 0
                 },
@@ -4585,13 +4619,17 @@
               .toCanvas()
               .get('canvas')
               .then(canvas => {
-                host.style.opacity = '0';
                 if (idx > 0) pdf.addPage([targetW, targetH], 'portrait');
-                const imgData = canvas.toDataURL('image/jpeg', 0.78);
+                const imgData = canvas.toDataURL('image/jpeg', 0.80);
                 const imgRatio = canvas.height / canvas.width;
-                const drawW = targetW;
-                const drawH = Math.min(targetH, targetW * imgRatio);
-                pdf.addImage(imgData, 'JPEG', 0, 0, drawW, drawH, undefined, 'MEDIUM');
+                let drawW = targetW;
+                let drawH = targetW * imgRatio;
+                if (drawH > targetH) {
+                  drawH = targetH;
+                  drawW = targetH / imgRatio;
+                }
+                const offsetX = Math.max(0, (targetW - drawW) / 2);
+                pdf.addImage(imgData, 'JPEG', offsetX, 0, drawW, drawH, undefined, 'MEDIUM');
               });
           });
         });
@@ -4620,8 +4658,10 @@
         window.removeEventListener('afterprint', restoreTitle);
       };
       window.addEventListener('afterprint', restoreTitle);
-      window.print();
-      setTimeout(restoreTitle, 1500);
+      setTimeout(() => {
+        window.print();
+      }, 60);
+      setTimeout(restoreTitle, 10000);
     }
 
     function filterByRoomCategory(cat) {
