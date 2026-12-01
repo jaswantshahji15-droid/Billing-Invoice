@@ -41,6 +41,11 @@
       color: #1e293b;
     }
 
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
     @media print {
       html, body {
         margin: 0 !important;
@@ -52,10 +57,19 @@
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
-      body > *:not(#billing-main-view) {
+      body > * {
         display: none !important;
       }
-      #billing-main-view {
+      body.printing-invoice-active > #invoice-print-portal {
+        display: block !important;
+        position: static !important;
+        width: 210mm !important;
+        max-width: 210mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+      }
+      body:not(.printing-invoice-active) > #billing-main-view {
         display: block !important;
         margin: 0 !important;
         padding: 0 !important;
@@ -101,7 +115,7 @@
       .hms-page-sheet {
         width: 210mm !important;
         max-width: 210mm !important;
-        min-height: 294mm !important;
+        min-height: 296mm !important;
         height: auto !important;
         overflow: visible !important;
         margin: 0 !important;
@@ -4853,17 +4867,36 @@
     }
 
     function printInvoice() {
-      renderMultiPageInvoice();
+      const sheets = renderMultiPageInvoice();
       const origTitle = document.title;
       const baseName = getGuestFileBaseName();
       document.title = baseName;
-      const restoreTitle = () => {
+
+      // Isolate pure A4 invoice sheets in a dedicated top-level print portal so no dashboard/form/toolbar ever prints
+      let portal = document.getElementById('invoice-print-portal');
+      if (!portal) {
+        portal = document.createElement('div');
+        portal.id = 'invoice-print-portal';
+        portal.className = 'hidden';
+        document.body.appendChild(portal);
+      }
+      portal.innerHTML = '';
+      Array.from(sheets).forEach(sheet => {
+        const clone = sheet.cloneNode(true);
+        clone.classList.remove('border-t-2', 'border-dashed', 'border-slate-300', 'border-black');
+        portal.appendChild(clone);
+      });
+      document.body.classList.add('printing-invoice-active');
+
+      const cleanupPrint = () => {
         document.title = origTitle;
-        window.removeEventListener('afterprint', restoreTitle);
+        document.body.classList.remove('printing-invoice-active');
+        if (portal) portal.innerHTML = '';
+        window.removeEventListener('afterprint', cleanupPrint);
       };
-      window.addEventListener('afterprint', restoreTitle);
+      window.addEventListener('afterprint', cleanupPrint);
       window.print();
-      setTimeout(restoreTitle, 1500);
+      setTimeout(cleanupPrint, 2500);
     }
 
     function filterByRoomCategory(cat) {
