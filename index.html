@@ -30,10 +30,9 @@
     .font-excel-poppins { font-family: 'Poppins', sans-serif; }
     .font-excel-montserrat { font-family: 'Montserrat', sans-serif; }
 
-    @page {
-      size: A4 portrait;
-      margin: 0;
-    }
+    .font-excel-verdana { font-family: Verdana, Geneva, sans-serif; }
+    .font-excel-courier { font-family: 'Courier New', Courier, monospace; }
+
 
     /* Original Rich Coloured Invoice Styling (Matches Hhh_Inv_0002 & Mr. Ankur Format) */
     #print-area {
@@ -41,16 +40,41 @@
       color: #1e293b;
     }
 
-    @page {
-      size: A4 portrait;
-      margin: 0;
+    #print-area.live-print-preview-mode {
+      background: #cbd5e1;
+      padding: 18px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+
+    #print-area.live-print-preview-mode .hms-page-sheet {
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.25);
+      border: 1px solid #94a3b8 !important;
+      border-radius: 2px;
+      margin: 0 auto;
+    }
+
+    .hms-invoice-table {
+      border-collapse: collapse;
+      width: 100%;
+    }
+    .hms-invoice-table thead {
+      display: table-header-group;
+    }
+    .hms-invoice-table tr,
+    .hms-summary-keep-together,
+    .hms-footer-keep-together {
+      page-break-inside: avoid;
+      break-inside: avoid;
     }
 
     @media print {
       html, body {
         margin: 0 !important;
         padding: 0 !important;
-        width: 210mm !important;
+        width: 100% !important;
         height: auto !important;
         overflow: visible !important;
         background: #ffffff !important;
@@ -63,8 +87,7 @@
       body.printing-invoice-active > #invoice-print-portal {
         display: block !important;
         position: static !important;
-        width: 210mm !important;
-        max-width: 210mm !important;
+        width: 100% !important;
         margin: 0 !important;
         padding: 0 !important;
         background: #ffffff !important;
@@ -73,14 +96,15 @@
         display: block !important;
         margin: 0 !important;
         padding: 0 !important;
-        max-width: 210mm !important;
-        width: 210mm !important;
+        max-width: 100% !important;
+        width: 100% !important;
       }
       #billing-main-view > section,
       #saved-records-section,
       #billing-form-section,
       #preview-toolbar,
-      #excel-billing-style-bar {
+      #excel-billing-style-bar,
+      .no-print {
         display: none !important;
       }
       #billing-main-view > div {
@@ -104,30 +128,28 @@
       }
       #print-area {
         position: static !important;
-        width: 210mm !important;
-        max-width: 210mm !important;
+        width: 100% !important;
         margin: 0 !important;
         padding: 0 !important;
         box-shadow: none !important;
         border: none !important;
         background: #ffffff !important;
+        display: block !important;
       }
       .hms-page-sheet {
-        width: 210mm !important;
-        max-width: 210mm !important;
-        min-height: 296mm !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-height: 280mm !important;
         height: auto !important;
         overflow: visible !important;
         margin: 0 !important;
-        padding: 7mm 9mm !important;
         page-break-after: always !important;
         break-after: page !important;
-        page-break-inside: avoid !important;
-        break-inside: avoid !important;
         position: relative;
         background: #ffffff !important;
         box-sizing: border-box !important;
         border: none !important;
+        box-shadow: none !important;
         display: flex !important;
         flex-direction: column !important;
         justify-content: space-between !important;
@@ -135,6 +157,15 @@
       .hms-page-sheet:last-child {
         page-break-after: auto !important;
         break-after: auto !important;
+      }
+      .hms-invoice-table thead {
+        display: table-header-group !important;
+      }
+      .hms-invoice-table tr,
+      .hms-summary-keep-together,
+      .hms-footer-keep-together {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
       }
     }
 
@@ -149,6 +180,7 @@
       color: #334155;
     }
   </style>
+  <style id="dynamic-page-setup-style">@page { size: A4 portrait; margin: 0; }</style>
 </head>
 <body class="text-slate-800">
 
@@ -505,72 +537,186 @@
           </div>
         </div>
 
-        <!-- Excel-Style Billing Formatting Toolbar (Fonts, Bold/Unbold, Selective Colors incl. CGST & SGST) -->
-        <div id="excel-billing-style-bar" class="bg-amber-50/80 rounded-xl shadow-sm border border-amber-200 p-2.5 space-y-2 text-[11px]">
+        <!-- Collapsible Print & Style Studio Bar (Excel Home Tab + Print Preview & Page Setup — Hidden in Print/PDF) -->
+        <div id="excel-billing-style-bar" class="no-print bg-amber-50/90 rounded-xl shadow-sm border border-amber-200 p-2.5 space-y-2 text-[11px]">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <span class="font-extrabold uppercase tracking-wider text-amber-950 mr-1">Excel Billing Style:</span>
-              <label for="billFontSelect" class="font-bold text-slate-700">Font:</label>
-              <select id="billFontSelect" onchange="onBillStyleChange()" class="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-800">
-                <option value="font-modern-inter">Inter (Default)</option>
-                <option value="font-excel-calibri">Calibri (Excel Classic)</option>
-                <option value="font-excel-arial">Arial</option>
-                <option value="font-excel-times">Times New Roman</option>
-                <option value="font-excel-georgia">Georgia</option>
-                <option value="font-excel-roboto">Roboto</option>
-                <option value="font-excel-poppins">Poppins</option>
-                <option value="font-excel-montserrat">Montserrat</option>
-                <option value="font-heritage-cormorant">Cormorant Garamond</option>
-                <option value="font-heritage-playfair">Playfair Display</option>
-                <option value="font-heritage-cinzel">Cinzel</option>
-              </select>
-
-              <button type="button" id="btn-bill-bold-toggle" onclick="toggleBillBoldMode()"
-                class="px-2.5 py-1 rounded-md border font-extrabold text-xs transition bg-slate-900 text-white border-slate-900"
-                title="Toggle Bold / Unbold across invoice">
-                B <span id="bill-bold-state-label" class="text-[10px] font-semibold">Bold</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-extrabold uppercase tracking-wider text-amber-950 flex items-center gap-1">
+                <span>🎨</span> Print &amp; Style Studio (Excel Home + Page Setup)
+              </span>
+              <button type="button" id="btn-live-print-preview" onclick="toggleLivePrintPreviewMode()"
+                class="px-2.5 py-1 rounded-md border font-bold text-[11px] transition bg-white hover:bg-indigo-50 text-indigo-800 border-indigo-300">
+                👁️ Live Print Preview: <span id="live-preview-state-label">OFF</span>
               </button>
-
+            </div>
+            <div class="flex items-center gap-1.5">
               <button type="button" onclick="resetBillStyleDefaults()"
                 class="px-2 py-1 rounded-md border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-bold text-[10px]">
-                ↺ Reset Style
+                ↺ Reset All Styles &amp; Setup
+              </button>
+              <button type="button" id="btn-toggle-style-studio" onclick="toggleStyleStudioCollapse()"
+                class="px-2.5 py-1 rounded-md border border-amber-300 bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold text-[10px]">
+                ▾ Hide Controls
               </button>
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2 pt-1.5 border-t border-amber-200/80">
-            <label class="inline-flex items-center gap-1 font-semibold text-slate-700 bg-white px-2 py-0.5 rounded border border-slate-200">
-              <span>CGST Color:</span>
-              <input type="color" id="colorCgstPicker" value="#334155" oninput="onBillStyleChange()" class="w-5 h-5 cursor-pointer border-0 bg-transparent p-0" />
-            </label>
-            <label class="inline-flex items-center gap-1 font-semibold text-slate-700 bg-white px-2 py-0.5 rounded border border-slate-200">
-              <span>SGST Color:</span>
-              <input type="color" id="colorSgstPicker" value="#334155" oninput="onBillStyleChange()" class="w-5 h-5 cursor-pointer border-0 bg-transparent p-0" />
-            </label>
-            <label class="inline-flex items-center gap-1 font-semibold text-slate-700 bg-white px-2 py-0.5 rounded border border-slate-200">
-              <span>Rooms Color:</span>
-              <input type="color" id="colorRoomsPicker" value="#0f172a" oninput="onBillStyleChange()" class="w-5 h-5 cursor-pointer border-0 bg-transparent p-0" />
-            </label>
-            <label class="inline-flex items-center gap-1 font-semibold text-slate-700 bg-white px-2 py-0.5 rounded border border-slate-200">
-              <span>Food Color:</span>
-              <input type="color" id="colorFoodPicker" value="#334155" oninput="onBillStyleChange()" class="w-5 h-5 cursor-pointer border-0 bg-transparent p-0" />
-            </label>
-            <label class="inline-flex items-center gap-1 font-semibold text-slate-700 bg-white px-2 py-0.5 rounded border border-slate-200">
-              <span>Services Color:</span>
-              <input type="color" id="colorServicesPicker" value="#334155" oninput="onBillStyleChange()" class="w-5 h-5 cursor-pointer border-0 bg-transparent p-0" />
-            </label>
-            <label class="inline-flex items-center gap-1 font-semibold text-slate-700 bg-white px-2 py-0.5 rounded border border-slate-200">
-              <span>Totals Color:</span>
-              <input type="color" id="colorTotalsPicker" value="#0f172a" oninput="onBillStyleChange()" class="w-5 h-5 cursor-pointer border-0 bg-transparent p-0" />
-            </label>
-            <label class="inline-flex items-center gap-1 font-semibold text-slate-700 bg-white px-2 py-0.5 rounded border border-slate-200">
-              <span>Billed To Color:</span>
-              <input type="color" id="colorBilledToPicker" value="#334155" oninput="onBillStyleChange()" class="w-5 h-5 cursor-pointer border-0 bg-transparent p-0" />
-            </label>
-            <label class="inline-flex items-center gap-1 font-semibold text-slate-700 bg-white px-2 py-0.5 rounded border border-slate-200">
-              <span>Stay Summary Color:</span>
-              <input type="color" id="colorStaySummaryPicker" value="#334155" oninput="onBillStyleChange()" class="w-5 h-5 cursor-pointer border-0 bg-transparent p-0" />
-            </label>
+          <div id="style-studio-body" class="space-y-2 pt-1.5 border-t border-amber-200/80">
+            <!-- Row 1: Excel Home Tab Element-Wise Formatting -->
+            <div class="bg-white/90 rounded-lg border border-amber-200/80 p-2 space-y-1.5">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="font-extrabold text-[10px] uppercase text-amber-900 bg-amber-100 px-1.5 py-0.5 rounded">Home Toolbar</span>
+                <label for="styleTargetSelect" class="font-bold text-slate-700">Target:</label>
+                <select id="styleTargetSelect" onchange="onStyleTargetSelectChange()" class="rounded-md border border-slate-300 bg-amber-50/50 px-2 py-1 text-xs font-bold text-slate-900">
+                  <option value="all">Poora Bill (Whole Invoice)</option>
+                  <option value="header">Header / Villa Name</option>
+                  <option value="guest">Guest Details (Billed To &amp; Stay)</option>
+                  <option value="tableHeader">Table Headers</option>
+                  <option value="rooms">Room Rows &amp; Breakdown</option>
+                  <option value="food">Food Rows &amp; Breakdown</option>
+                  <option value="services">Extra Services Rows</option>
+                  <option value="cgst">CGST Rows / Labels</option>
+                  <option value="sgst">SGST Rows / Labels</option>
+                  <option value="totals">Grand Total &amp; Payable</option>
+                </select>
+
+                <label for="billFontSelect" class="font-bold text-slate-700 ml-1">Font:</label>
+                <select id="billFontSelect" onchange="onTargetElementStyleChange()" class="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-800">
+                  <option value="inherit">Default / Inherit</option>
+                  <option value="font-modern-inter">Inter</option>
+                  <option value="font-excel-calibri">Calibri</option>
+                  <option value="font-excel-arial">Arial</option>
+                  <option value="font-excel-times">Times New Roman</option>
+                  <option value="font-excel-georgia">Georgia</option>
+                  <option value="font-excel-verdana">Verdana</option>
+                  <option value="font-excel-courier">Courier New</option>
+                  <option value="font-excel-roboto">Roboto</option>
+                  <option value="font-excel-poppins">Poppins</option>
+                  <option value="font-excel-montserrat">Montserrat</option>
+                  <option value="font-heritage-cormorant">Cormorant Garamond</option>
+                  <option value="font-heritage-playfair">Playfair Display</option>
+                  <option value="font-heritage-cinzel">Cinzel</option>
+                </select>
+
+                <!-- Font Size A- / pt / A+ -->
+                <div class="inline-flex items-center border border-slate-300 rounded-md overflow-hidden bg-white">
+                  <button type="button" onclick="adjustTargetFontSize(-0.5)" class="px-1.5 py-1 hover:bg-slate-100 font-extrabold text-slate-800" title="Decrease Font Size (A-)">A-</button>
+                  <select id="targetFontSizeSelect" onchange="onTargetFontSizeSelect()" class="px-1 py-1 text-[11px] font-bold text-slate-800 border-x border-slate-200 bg-transparent focus:outline-none">
+                    <option value="0">Auto</option>
+                    <option value="8">8 pt</option>
+                    <option value="8.5">8.5 pt</option>
+                    <option value="9">9 pt</option>
+                    <option value="9.5">9.5 pt</option>
+                    <option value="10">10 pt</option>
+                    <option value="10.5">10.5 pt</option>
+                    <option value="11">11 pt</option>
+                    <option value="12">12 pt</option>
+                    <option value="13">13 pt</option>
+                    <option value="14">14 pt</option>
+                    <option value="16">16 pt</option>
+                    <option value="18">18 pt</option>
+                  </select>
+                  <button type="button" onclick="adjustTargetFontSize(0.5)" class="px-1.5 py-1 hover:bg-slate-100 font-extrabold text-slate-800" title="Increase Font Size (A+)">A+</button>
+                </div>
+
+                <!-- B / I / U -->
+                <div class="inline-flex items-center gap-1">
+                  <button type="button" id="btn-target-bold" onclick="toggleTargetFormatProp('bold')"
+                    class="w-7 h-7 rounded-md border font-extrabold text-xs transition bg-white text-slate-700 border-slate-300" title="Bold (B)">B</button>
+                  <button type="button" id="btn-target-italic" onclick="toggleTargetFormatProp('italic')"
+                    class="w-7 h-7 rounded-md border italic font-serif font-bold text-xs transition bg-white text-slate-700 border-slate-300" title="Italic (I)">I</button>
+                  <button type="button" id="btn-target-underline" onclick="toggleTargetFormatProp('underline')"
+                    class="w-7 h-7 rounded-md border underline font-bold text-xs transition bg-white text-slate-700 border-slate-300" title="Underline (U)">U</button>
+                </div>
+
+                <!-- Alignment: Left, Center, Right -->
+                <div class="inline-flex items-center border border-slate-300 rounded-md overflow-hidden bg-white">
+                  <button type="button" id="btn-align-left" onclick="setTargetAlign('left')" class="px-2 py-1 text-[10px] font-bold hover:bg-slate-100 text-slate-700" title="Align Left">⬅</button>
+                  <button type="button" id="btn-align-center" onclick="setTargetAlign('center')" class="px-2 py-1 text-[10px] font-bold border-x border-slate-200 hover:bg-slate-100 text-slate-700" title="Align Center">⬌</button>
+                  <button type="button" id="btn-align-right" onclick="setTargetAlign('right')" class="px-2 py-1 text-[10px] font-bold hover:bg-slate-100 text-slate-700" title="Align Right">➡</button>
+                  <button type="button" id="btn-align-default" onclick="setTargetAlign('')" class="px-1.5 py-1 text-[9px] font-semibold border-l border-slate-200 hover:bg-slate-100 text-slate-500" title="Default Alignment">Auto</button>
+                </div>
+              </div>
+
+              <!-- Colors & Quick Swatches -->
+              <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-100">
+                <label class="inline-flex items-center gap-1 font-semibold text-slate-700 bg-slate-50 px-2 py-0.5 rounded border border-slate-200">
+                  <span>Text Color (A):</span>
+                  <input type="color" id="targetTextColorPicker" value="#0f172a" oninput="onTargetColorInput('color', this.value)" class="w-5 h-5 cursor-pointer border-0 bg-transparent p-0" />
+                </label>
+                <div class="inline-flex items-center gap-1" title="Quick Text Color Swatches">
+                  <button type="button" onclick="applyQuickSwatch('color', '#0f172a')" class="w-4 h-4 rounded-sm border border-slate-400" style="background:#0f172a;"></button>
+                  <button type="button" onclick="applyQuickSwatch('color', '#b45309')" class="w-4 h-4 rounded-sm border border-slate-400" style="background:#b45309;"></button>
+                  <button type="button" onclick="applyQuickSwatch('color', '#be123c')" class="w-4 h-4 rounded-sm border border-slate-400" style="background:#be123c;"></button>
+                  <button type="button" onclick="applyQuickSwatch('color', '#1d4ed8')" class="w-4 h-4 rounded-sm border border-slate-400" style="background:#1d4ed8;"></button>
+                  <button type="button" onclick="applyQuickSwatch('color', '#047857')" class="w-4 h-4 rounded-sm border border-slate-400" style="background:#047857;"></button>
+                  <button type="button" onclick="applyQuickSwatch('color', '#6d28d9')" class="w-4 h-4 rounded-sm border border-slate-400" style="background:#6d28d9;"></button>
+                </div>
+
+                <label class="inline-flex items-center gap-1 font-semibold text-slate-700 bg-slate-50 px-2 py-0.5 rounded border border-slate-200 ml-1">
+                  <span>Fill / Highlight:</span>
+                  <input type="color" id="targetBgColorPicker" value="#ffffff" oninput="onTargetColorInput('bgColor', this.value)" class="w-5 h-5 cursor-pointer border-0 bg-transparent p-0" />
+                </label>
+                <div class="inline-flex items-center gap-1" title="Quick Fill Color Swatches">
+                  <button type="button" onclick="applyQuickSwatch('bgColor', '')" class="px-1.5 h-4 rounded-sm border border-slate-400 bg-white text-[9px] font-bold leading-none text-slate-600" title="No Fill">None</button>
+                  <button type="button" onclick="applyQuickSwatch('bgColor', '#fef3c7')" class="w-4 h-4 rounded-sm border border-slate-400" style="background:#fef3c7;"></button>
+                  <button type="button" onclick="applyQuickSwatch('bgColor', '#f1f5f9')" class="w-4 h-4 rounded-sm border border-slate-400" style="background:#f1f5f9;"></button>
+                  <button type="button" onclick="applyQuickSwatch('bgColor', '#dbeafe')" class="w-4 h-4 rounded-sm border border-slate-400" style="background:#dbeafe;"></button>
+                  <button type="button" onclick="applyQuickSwatch('bgColor', '#dcfce7')" class="w-4 h-4 rounded-sm border border-slate-400" style="background:#dcfce7;"></button>
+                  <button type="button" onclick="applyQuickSwatch('bgColor', '#ffe4e6')" class="w-4 h-4 rounded-sm border border-slate-400" style="background:#ffe4e6;"></button>
+                </div>
+
+                <button type="button" onclick="resetCurrentTargetStyle()"
+                  class="ml-auto px-2 py-0.5 rounded border border-slate-300 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-[10px]">
+                  Clear Target Style
+                </button>
+              </div>
+            </div>
+
+            <!-- Row 2: Excel-Style Page Setup (Margins, Orientation, Paper Size, Scale/Fit to Width) -->
+            <div class="bg-white/90 rounded-lg border border-amber-200/80 p-2 flex flex-wrap items-center gap-2">
+              <span class="font-extrabold text-[10px] uppercase text-indigo-900 bg-indigo-100 px-1.5 py-0.5 rounded">Page Setup</span>
+
+              <label class="inline-flex items-center gap-1 font-semibold text-slate-700">
+                <span>Paper:</span>
+                <select id="pagePaperSizeSelect" onchange="onPageSetupChange()" class="rounded border border-slate-300 bg-white px-1.5 py-0.5 text-[11px] font-bold text-slate-800">
+                  <option value="A4">A4 (210×297mm)</option>
+                  <option value="Letter">Letter (216×279mm)</option>
+                </select>
+              </label>
+
+              <label class="inline-flex items-center gap-1 font-semibold text-slate-700">
+                <span>Orientation:</span>
+                <select id="pageOrientationSelect" onchange="onPageSetupChange()" class="rounded border border-slate-300 bg-white px-1.5 py-0.5 text-[11px] font-bold text-slate-800">
+                  <option value="portrait">Portrait</option>
+                  <option value="landscape">Landscape</option>
+                </select>
+              </label>
+
+              <label class="inline-flex items-center gap-1 font-semibold text-slate-700">
+                <span>Margins:</span>
+                <select id="pageMarginPresetSelect" onchange="onMarginPresetChange()" class="rounded border border-slate-300 bg-white px-1.5 py-0.5 text-[11px] font-bold text-slate-800">
+                  <option value="normal">Normal (8mm)</option>
+                  <option value="narrow">Narrow (4mm)</option>
+                  <option value="wide">Wide (15mm)</option>
+                  <option value="custom">Custom (mm)</option>
+                </select>
+              </label>
+
+              <div id="custom-margins-inputs" class="hidden inline-flex items-center gap-1 bg-slate-50 px-1.5 py-0.5 rounded border border-slate-200 text-[10px]">
+                <span>T:</span><input type="number" id="marginTopMm" min="0" max="40" step="1" value="8" onchange="onCustomMarginInput()" class="w-10 border border-slate-300 rounded px-1 text-center font-bold" />
+                <span>B:</span><input type="number" id="marginBottomMm" min="0" max="40" step="1" value="8" onchange="onCustomMarginInput()" class="w-10 border border-slate-300 rounded px-1 text-center font-bold" />
+                <span>L:</span><input type="number" id="marginLeftMm" min="0" max="40" step="1" value="9" onchange="onCustomMarginInput()" class="w-10 border border-slate-300 rounded px-1 text-center font-bold" />
+                <span>R:</span><input type="number" id="marginRightMm" min="0" max="40" step="1" value="9" onchange="onCustomMarginInput()" class="w-10 border border-slate-300 rounded px-1 text-center font-bold" />
+                <span>mm</span>
+              </div>
+
+              <label class="inline-flex items-center gap-1.5 font-semibold text-slate-700 ml-auto">
+                <span>Scale / Fit:</span>
+                <input type="range" id="pageScaleSlider" min="70" max="120" step="2" value="100" oninput="onPageScaleInput(this.value)" class="w-24 accent-indigo-600 cursor-pointer" />
+                <span id="pageScaleValueLabel" class="font-extrabold text-indigo-800 w-9 text-right">100%</span>
+              </label>
+            </div>
           </div>
         </div>
 
@@ -4153,110 +4299,425 @@
         .replace(/"/g, '&quot;');
     }
 
-    const STORAGE_KEY_BILL_STYLE = 'hms_excel_bill_style_v1';
-    const DEFAULT_BILL_STYLE = {
-      fontClass: 'font-modern-inter',
-      isBold: true,
-      cgstColor: '#334155',
-      sgstColor: '#334155',
-      roomsColor: '#0f172a',
-      foodColor: '#334155',
-      servicesColor: '#334155',
-      totalsColor: '#0f172a',
-      billedToColor: '#334155',
-      staySummaryColor: '#334155'
+    const STORAGE_KEY_BILL_STYLE = 'hms_excel_bill_style_v2';
+    const FONT_CLASS_TO_CSS = {
+      'inherit': '',
+      'font-modern-inter': "'Inter', sans-serif",
+      'font-excel-calibri': "Calibri, 'Segoe UI', 'Roboto', sans-serif",
+      'font-excel-arial': "Arial, 'Helvetica Neue', sans-serif",
+      'font-excel-times': "'Times New Roman', 'Merriweather', serif",
+      'font-excel-georgia': "Georgia, 'Lora', serif",
+      'font-excel-verdana': "Verdana, Geneva, sans-serif",
+      'font-excel-courier': "'Courier New', Courier, monospace",
+      'font-excel-roboto': "'Roboto', sans-serif",
+      'font-excel-poppins': "'Poppins', sans-serif",
+      'font-excel-montserrat': "'Montserrat', sans-serif",
+      'font-heritage-cormorant': "'Cormorant Garamond', serif",
+      'font-heritage-playfair': "'Playfair Display', serif",
+      'font-heritage-cinzel': "'Cinzel', serif"
     };
 
-    function getBillStyle() {
-      let saved = {};
-      try {
-        saved = JSON.parse(localStorage.getItem(STORAGE_KEY_BILL_STYLE) || '{}') || {};
-      } catch (e) {
-        saved = {};
-      }
+    const DEFAULT_ELEMENT_STYLES = {
+      all: { fontClass: 'font-modern-inter', fontSizePt: 0, bold: true, italic: false, underline: false, align: '', color: '', bgColor: '' },
+      header: { fontClass: 'inherit', fontSizePt: 0, bold: null, italic: false, underline: false, align: '', color: '', bgColor: '' },
+      guest: { fontClass: 'inherit', fontSizePt: 0, bold: null, italic: false, underline: false, align: '', color: '#334155', bgColor: '' },
+      tableHeader: { fontClass: 'inherit', fontSizePt: 0, bold: null, italic: false, underline: false, align: '', color: '#334155', bgColor: '#f1f5f9' },
+      rooms: { fontClass: 'inherit', fontSizePt: 0, bold: null, italic: false, underline: false, align: '', color: '#0f172a', bgColor: '' },
+      food: { fontClass: 'inherit', fontSizePt: 0, bold: null, italic: false, underline: false, align: '', color: '#334155', bgColor: '' },
+      services: { fontClass: 'inherit', fontSizePt: 0, bold: null, italic: false, underline: false, align: '', color: '#334155', bgColor: '' },
+      cgst: { fontClass: 'inherit', fontSizePt: 0, bold: null, italic: false, underline: false, align: '', color: '#334155', bgColor: '' },
+      sgst: { fontClass: 'inherit', fontSizePt: 0, bold: null, italic: false, underline: false, align: '', color: '#334155', bgColor: '' },
+      totals: { fontClass: 'inherit', fontSizePt: 0, bold: null, italic: false, underline: false, align: '', color: '#0f172a', bgColor: '' }
+    };
+
+    const DEFAULT_PAGE_SETUP = {
+      paperSize: 'A4',
+      orientation: 'portrait',
+      marginPreset: 'normal',
+      marginTop: 8,
+      marginBottom: 8,
+      marginLeft: 9,
+      marginRight: 9,
+      scalePct: 100
+    };
+
+    let isLivePrintPreviewActive = false;
+    let isStyleStudioCollapsed = false;
+
+    function cloneDefaultStudioState() {
+      const elements = {};
+      Object.keys(DEFAULT_ELEMENT_STYLES).forEach(k => {
+        elements[k] = { ...DEFAULT_ELEMENT_STYLES[k] };
+      });
       return {
-        fontClass: saved.fontClass || DEFAULT_BILL_STYLE.fontClass,
-        isBold: saved.isBold !== undefined ? Boolean(saved.isBold) : DEFAULT_BILL_STYLE.isBold,
-        cgstColor: saved.cgstColor || DEFAULT_BILL_STYLE.cgstColor,
-        sgstColor: saved.sgstColor || DEFAULT_BILL_STYLE.sgstColor,
-        roomsColor: saved.roomsColor || DEFAULT_BILL_STYLE.roomsColor,
-        foodColor: saved.foodColor || DEFAULT_BILL_STYLE.foodColor,
-        servicesColor: saved.servicesColor || DEFAULT_BILL_STYLE.servicesColor,
-        totalsColor: saved.totalsColor || DEFAULT_BILL_STYLE.totalsColor,
-        billedToColor: saved.billedToColor || DEFAULT_BILL_STYLE.billedToColor,
-        staySummaryColor: saved.staySummaryColor || DEFAULT_BILL_STYLE.staySummaryColor
+        selectedTarget: 'all',
+        elements,
+        pageSetup: { ...DEFAULT_PAGE_SETUP }
       };
+    }
+
+    function getBillStyle() {
+      const base = cloneDefaultStudioState();
+      let saved = null;
+      try {
+        saved = JSON.parse(localStorage.getItem(STORAGE_KEY_BILL_STYLE) || 'null');
+      } catch (e) {
+        saved = null;
+      }
+      if (saved && saved.elements) {
+        base.selectedTarget = saved.selectedTarget || 'all';
+        Object.keys(base.elements).forEach(k => {
+          if (saved.elements[k]) {
+            base.elements[k] = { ...base.elements[k], ...saved.elements[k] };
+          }
+        });
+        if (saved.pageSetup) {
+          base.pageSetup = { ...base.pageSetup, ...saved.pageSetup };
+        }
+      } else {
+        // Migrate legacy v1 style if present
+        try {
+          const v1 = JSON.parse(localStorage.getItem('hms_excel_bill_style_v1') || 'null');
+          if (v1) {
+            if (v1.fontClass) base.elements.all.fontClass = v1.fontClass;
+            if (v1.isBold !== undefined) base.elements.all.bold = Boolean(v1.isBold);
+            if (v1.cgstColor) base.elements.cgst.color = v1.cgstColor;
+            if (v1.sgstColor) base.elements.sgst.color = v1.sgstColor;
+            if (v1.roomsColor) base.elements.rooms.color = v1.roomsColor;
+            if (v1.foodColor) base.elements.food.color = v1.foodColor;
+            if (v1.servicesColor) base.elements.services.color = v1.servicesColor;
+            if (v1.totalsColor) base.elements.totals.color = v1.totalsColor;
+            if (v1.billedToColor) base.elements.guest.color = v1.billedToColor;
+          }
+        } catch (e) {}
+      }
+      base.isBold = base.elements.all.bold !== false;
+      base.fontClass = base.elements.all.fontClass || 'font-modern-inter';
+      return base;
+    }
+
+    function saveBillStyleState(state) {
+      localStorage.setItem(STORAGE_KEY_BILL_STYLE, JSON.stringify(state));
+      applyDynamicPageSetupCSS(state.pageSetup);
+    }
+
+    function getPaperDimensionsMm(pageSetup) {
+      const ps = pageSetup || DEFAULT_PAGE_SETUP;
+      const isLetter = ps.paperSize === 'Letter';
+      const baseW = isLetter ? 215.9 : 210;
+      const baseH = isLetter ? 279.4 : 297;
+      return ps.orientation === 'landscape'
+        ? { widthMm: baseH, heightMm: baseW }
+        : { widthMm: baseW, heightMm: baseH };
+    }
+
+    function applyDynamicPageSetupCSS(pageSetup) {
+      const ps = pageSetup || getBillStyle().pageSetup;
+      const styleTag = document.getElementById('dynamic-page-setup-style');
+      if (!styleTag) return;
+      const sizeStr = `${ps.paperSize || 'A4'} ${ps.orientation || 'portrait'}`;
+      styleTag.textContent = `
+        @page {
+          size: ${sizeStr};
+          margin: 0;
+        }
+      `;
+    }
+
+    function buildInlineElementStyle(bs, targetKey, extraCss = '') {
+      const el = (bs && bs.elements && bs.elements[targetKey]) ? bs.elements[targetKey] : {};
+      const parts = [];
+      if (el.fontClass && el.fontClass !== 'inherit' && FONT_CLASS_TO_CSS[el.fontClass]) {
+        parts.push(`font-family:${FONT_CLASS_TO_CSS[el.fontClass]}`);
+      }
+      if (el.fontSizePt && Number(el.fontSizePt) > 0) {
+        parts.push(`font-size:${Number(el.fontSizePt)}pt`);
+      }
+      if (el.bold === true) {
+        parts.push('font-weight:700');
+      } else if (el.bold === false) {
+        parts.push('font-weight:400');
+      }
+      if (el.italic) {
+        parts.push('font-style:italic');
+      }
+      if (el.underline) {
+        parts.push('text-decoration:underline');
+      }
+      if (el.align) {
+        parts.push(`text-align:${el.align}`);
+      }
+      if (el.color) {
+        parts.push(`color:${el.color}`);
+      }
+      if (el.bgColor) {
+        parts.push(`background-color:${el.bgColor}`);
+      }
+      if (extraCss) {
+        parts.push(extraCss);
+      }
+      return parts.join(';');
     }
 
     function syncBillStyleControlsFromState(st) {
       const s = st || getBillStyle();
+      const targetKey = s.selectedTarget || 'all';
+      const targetSel = document.getElementById('styleTargetSelect');
+      if (targetSel) targetSel.value = targetKey;
+
+      const elStyle = s.elements[targetKey] || DEFAULT_ELEMENT_STYLES[targetKey];
       const fontEl = document.getElementById('billFontSelect');
-      if (fontEl) fontEl.value = s.fontClass;
+      if (fontEl) fontEl.value = elStyle.fontClass || (targetKey === 'all' ? 'font-modern-inter' : 'inherit');
 
-      const boldBtn = document.getElementById('btn-bill-bold-toggle');
-      const boldLbl = document.getElementById('bill-bold-state-label');
-      if (boldBtn) {
-        boldBtn.className = s.isBold
-          ? 'px-2.5 py-1 rounded-md border font-extrabold text-xs transition bg-slate-900 text-white border-slate-900'
-          : 'px-2.5 py-1 rounded-md border font-normal text-xs transition bg-white text-slate-700 border-slate-300';
-      }
-      if (boldLbl) {
-        boldLbl.textContent = s.isBold ? 'Bold' : 'Unbold';
+      const sizeEl = document.getElementById('targetFontSizeSelect');
+      if (sizeEl) {
+        const valStr = String(elStyle.fontSizePt || 0);
+        if (!Array.from(sizeEl.options).some(o => o.value === valStr) && elStyle.fontSizePt > 0) {
+          const opt = document.createElement('option');
+          opt.value = valStr;
+          opt.textContent = `${valStr} pt`;
+          sizeEl.appendChild(opt);
+        }
+        sizeEl.value = valStr;
       }
 
-      const map = [
-        ['colorCgstPicker', s.cgstColor],
-        ['colorSgstPicker', s.sgstColor],
-        ['colorRoomsPicker', s.roomsColor],
-        ['colorFoodPicker', s.foodColor],
-        ['colorServicesPicker', s.servicesColor],
-        ['colorTotalsPicker', s.totalsColor],
-        ['colorBilledToPicker', s.billedToColor],
-        ['colorStaySummaryPicker', s.staySummaryColor]
-      ];
-      map.forEach(([id, val]) => {
-        const el = document.getElementById(id);
-        if (el && val) el.value = val;
+      const activeBtnCls = 'w-7 h-7 rounded-md border font-extrabold text-xs transition bg-slate-900 text-white border-slate-900';
+      const inactiveBtnCls = 'w-7 h-7 rounded-md border font-bold text-xs transition bg-white text-slate-700 border-slate-300';
+
+      const bBtn = document.getElementById('btn-target-bold');
+      if (bBtn) bBtn.className = elStyle.bold === true ? activeBtnCls : inactiveBtnCls;
+      const iBtn = document.getElementById('btn-target-italic');
+      if (iBtn) iBtn.className = (elStyle.italic ? activeBtnCls : inactiveBtnCls) + ' italic font-serif';
+      const uBtn = document.getElementById('btn-target-underline');
+      if (uBtn) uBtn.className = (elStyle.underline ? activeBtnCls : inactiveBtnCls) + ' underline';
+
+      ['left', 'center', 'right'].forEach(al => {
+        const ab = document.getElementById(`btn-align-${al}`);
+        if (ab) {
+          ab.className = elStyle.align === al
+            ? 'px-2 py-1 text-[10px] font-bold bg-slate-900 text-white'
+            : 'px-2 py-1 text-[10px] font-bold hover:bg-slate-100 text-slate-700';
+        }
       });
+
+      const txtPicker = document.getElementById('targetTextColorPicker');
+      if (txtPicker) txtPicker.value = elStyle.color || '#0f172a';
+      const bgPicker = document.getElementById('targetBgColorPicker');
+      if (bgPicker) bgPicker.value = elStyle.bgColor || '#ffffff';
+
+      // Sync Page Setup
+      const ps = s.pageSetup || DEFAULT_PAGE_SETUP;
+      const paperEl = document.getElementById('pagePaperSizeSelect');
+      if (paperEl) paperEl.value = ps.paperSize || 'A4';
+      const orientEl = document.getElementById('pageOrientationSelect');
+      if (orientEl) orientEl.value = ps.orientation || 'portrait';
+      const mPresetEl = document.getElementById('pageMarginPresetSelect');
+      if (mPresetEl) mPresetEl.value = ps.marginPreset || 'normal';
+
+      const customBox = document.getElementById('custom-margins-inputs');
+      if (customBox) {
+        if (ps.marginPreset === 'custom') customBox.classList.remove('hidden');
+        else customBox.classList.add('hidden');
+      }
+      const mTop = document.getElementById('marginTopMm');
+      const mBot = document.getElementById('marginBottomMm');
+      const mLeft = document.getElementById('marginLeftMm');
+      const mRight = document.getElementById('marginRightMm');
+      if (mTop) mTop.value = ps.marginTop;
+      if (mBot) mBot.value = ps.marginBottom;
+      if (mLeft) mLeft.value = ps.marginLeft;
+      if (mRight) mRight.value = ps.marginRight;
+
+      const scaleSlider = document.getElementById('pageScaleSlider');
+      const scaleLbl = document.getElementById('pageScaleValueLabel');
+      if (scaleSlider) scaleSlider.value = ps.scalePct || 100;
+      if (scaleLbl) scaleLbl.textContent = `${ps.scalePct || 100}%`;
+
+      applyDynamicPageSetupCSS(ps);
     }
 
-    function onBillStyleChange() {
-      const cur = getBillStyle();
-      const next = {
-        fontClass: document.getElementById('billFontSelect')?.value || cur.fontClass,
-        isBold: cur.isBold,
-        cgstColor: document.getElementById('colorCgstPicker')?.value || cur.cgstColor,
-        sgstColor: document.getElementById('colorSgstPicker')?.value || cur.sgstColor,
-        roomsColor: document.getElementById('colorRoomsPicker')?.value || cur.roomsColor,
-        foodColor: document.getElementById('colorFoodPicker')?.value || cur.foodColor,
-        servicesColor: document.getElementById('colorServicesPicker')?.value || cur.servicesColor,
-        totalsColor: document.getElementById('colorTotalsPicker')?.value || cur.totalsColor,
-        billedToColor: document.getElementById('colorBilledToPicker')?.value || cur.billedToColor,
-        staySummaryColor: document.getElementById('colorStaySummaryPicker')?.value || cur.staySummaryColor
-      };
-      localStorage.setItem(STORAGE_KEY_BILL_STYLE, JSON.stringify(next));
-      syncBillStyleControlsFromState(next);
+    function onStyleTargetSelectChange() {
+      const st = getBillStyle();
+      st.selectedTarget = document.getElementById('styleTargetSelect')?.value || 'all';
+      saveBillStyleState(st);
+      syncBillStyleControlsFromState(st);
+    }
+
+    function onTargetElementStyleChange() {
+      const st = getBillStyle();
+      const t = st.selectedTarget || 'all';
+      const fontVal = document.getElementById('billFontSelect')?.value;
+      if (fontVal) st.elements[t].fontClass = fontVal;
+      saveBillStyleState(st);
+      syncBillStyleControlsFromState(st);
       updateLivePreview();
     }
 
-    function toggleBillBoldMode() {
-      const cur = getBillStyle();
-      const next = { ...cur, isBold: !cur.isBold };
-      localStorage.setItem(STORAGE_KEY_BILL_STYLE, JSON.stringify(next));
-      syncBillStyleControlsFromState(next);
+    function onTargetFontSizeSelect() {
+      const st = getBillStyle();
+      const t = st.selectedTarget || 'all';
+      const sz = parseFloat(document.getElementById('targetFontSizeSelect')?.value || '0') || 0;
+      st.elements[t].fontSizePt = sz;
+      saveBillStyleState(st);
+      updateLivePreview();
+    }
+
+    function adjustTargetFontSize(delta) {
+      const st = getBillStyle();
+      const t = st.selectedTarget || 'all';
+      const cur = parseFloat(st.elements[t].fontSizePt) || (t === 'header' ? 15 : 10);
+      const next = Math.min(24, Math.max(7, Math.round((cur + delta) * 2) / 2));
+      st.elements[t].fontSizePt = next;
+      saveBillStyleState(st);
+      syncBillStyleControlsFromState(st);
+      updateLivePreview();
+    }
+
+    function toggleTargetFormatProp(prop) {
+      const st = getBillStyle();
+      const t = st.selectedTarget || 'all';
+      if (prop === 'bold') {
+        st.elements[t].bold = st.elements[t].bold === true ? false : true;
+      } else {
+        st.elements[t][prop] = !st.elements[t][prop];
+      }
+      saveBillStyleState(st);
+      syncBillStyleControlsFromState(st);
+      updateLivePreview();
+    }
+
+    function setTargetAlign(alignVal) {
+      const st = getBillStyle();
+      const t = st.selectedTarget || 'all';
+      st.elements[t].align = alignVal;
+      saveBillStyleState(st);
+      syncBillStyleControlsFromState(st);
+      updateLivePreview();
+    }
+
+    function onTargetColorInput(field, val) {
+      const st = getBillStyle();
+      const t = st.selectedTarget || 'all';
+      st.elements[t][field] = val;
+      saveBillStyleState(st);
+      updateLivePreview();
+    }
+
+    function applyQuickSwatch(field, val) {
+      const st = getBillStyle();
+      const t = st.selectedTarget || 'all';
+      st.elements[t][field] = val;
+      saveBillStyleState(st);
+      syncBillStyleControlsFromState(st);
+      updateLivePreview();
+    }
+
+    function resetCurrentTargetStyle() {
+      const st = getBillStyle();
+      const t = st.selectedTarget || 'all';
+      st.elements[t] = { ...DEFAULT_ELEMENT_STYLES[t] };
+      saveBillStyleState(st);
+      syncBillStyleControlsFromState(st);
       updateLivePreview();
     }
 
     function resetBillStyleDefaults() {
-      localStorage.setItem(STORAGE_KEY_BILL_STYLE, JSON.stringify(DEFAULT_BILL_STYLE));
-      syncBillStyleControlsFromState(DEFAULT_BILL_STYLE);
+      const fresh = cloneDefaultStudioState();
+      saveBillStyleState(fresh);
+      syncBillStyleControlsFromState(fresh);
       updateLivePreview();
+    }
+
+    function onPageSetupChange() {
+      const st = getBillStyle();
+      st.pageSetup.paperSize = document.getElementById('pagePaperSizeSelect')?.value || 'A4';
+      st.pageSetup.orientation = document.getElementById('pageOrientationSelect')?.value || 'portrait';
+      saveBillStyleState(st);
+      updateLivePreview();
+    }
+
+    function onMarginPresetChange() {
+      const st = getBillStyle();
+      const preset = document.getElementById('pageMarginPresetSelect')?.value || 'normal';
+      st.pageSetup.marginPreset = preset;
+      if (preset === 'normal') {
+        st.pageSetup.marginTop = 8;
+        st.pageSetup.marginBottom = 8;
+        st.pageSetup.marginLeft = 9;
+        st.pageSetup.marginRight = 9;
+      } else if (preset === 'narrow') {
+        st.pageSetup.marginTop = 4;
+        st.pageSetup.marginBottom = 4;
+        st.pageSetup.marginLeft = 4;
+        st.pageSetup.marginRight = 4;
+      } else if (preset === 'wide') {
+        st.pageSetup.marginTop = 15;
+        st.pageSetup.marginBottom = 15;
+        st.pageSetup.marginLeft = 15;
+        st.pageSetup.marginRight = 15;
+      }
+      saveBillStyleState(st);
+      syncBillStyleControlsFromState(st);
+      updateLivePreview();
+    }
+
+    function onCustomMarginInput() {
+      const st = getBillStyle();
+      st.pageSetup.marginPreset = 'custom';
+      st.pageSetup.marginTop = Math.max(0, Math.min(40, parseFloat(document.getElementById('marginTopMm')?.value || '8') || 0));
+      st.pageSetup.marginBottom = Math.max(0, Math.min(40, parseFloat(document.getElementById('marginBottomMm')?.value || '8') || 0));
+      st.pageSetup.marginLeft = Math.max(0, Math.min(40, parseFloat(document.getElementById('marginLeftMm')?.value || '9') || 0));
+      st.pageSetup.marginRight = Math.max(0, Math.min(40, parseFloat(document.getElementById('marginRightMm')?.value || '9') || 0));
+      saveBillStyleState(st);
+      updateLivePreview();
+    }
+
+    function onPageScaleInput(val) {
+      const st = getBillStyle();
+      const pct = Math.max(70, Math.min(120, parseInt(val || '100', 10) || 100));
+      st.pageSetup.scalePct = pct;
+      const lbl = document.getElementById('pageScaleValueLabel');
+      if (lbl) lbl.textContent = `${pct}%`;
+      saveBillStyleState(st);
+      updateLivePreview();
+    }
+
+    function toggleLivePrintPreviewMode() {
+      isLivePrintPreviewActive = !isLivePrintPreviewActive;
+      const printArea = document.getElementById('print-area');
+      const btn = document.getElementById('btn-live-print-preview');
+      const lbl = document.getElementById('live-preview-state-label');
+      if (printArea) {
+        printArea.classList.toggle('live-print-preview-mode', isLivePrintPreviewActive);
+      }
+      if (btn) {
+        btn.className = isLivePrintPreviewActive
+          ? 'px-2.5 py-1 rounded-md border font-bold text-[11px] transition bg-indigo-600 text-white border-indigo-700 shadow-sm'
+          : 'px-2.5 py-1 rounded-md border font-bold text-[11px] transition bg-white hover:bg-indigo-50 text-indigo-800 border-indigo-300';
+      }
+      if (lbl) {
+        lbl.textContent = isLivePrintPreviewActive ? 'ON (Sheet View)' : 'OFF';
+      }
+      updateLivePreview();
+    }
+
+    function toggleStyleStudioCollapse() {
+      isStyleStudioCollapsed = !isStyleStudioCollapsed;
+      const body = document.getElementById('style-studio-body');
+      const btn = document.getElementById('btn-toggle-style-studio');
+      if (body) body.classList.toggle('hidden', isStyleStudioCollapsed);
+      if (btn) btn.textContent = isStyleStudioCollapsed ? '▸ Show Controls' : '▾ Hide Controls';
     }
 
     function buildInvoiceParticularRows(d, m, st) {
       const bs = st || getBillStyle();
       const fwVal = bs.isBold ? '700' : '400';
       const fwSubVal = bs.isBold ? '600' : '400';
+      const roomCss = buildInlineElementStyle(bs, 'rooms');
+      const foodCss = buildInlineElementStyle(bs, 'food');
+      const srvCss = buildInlineElementStyle(bs, 'services');
+      const cgstCss = buildInlineElementStyle(bs, 'cgst');
+      const sgstCss = buildInlineElementStyle(bs, 'sgst');
       const rows = [];
 
       m.rooms.forEach(rm => {
@@ -4266,11 +4727,11 @@
         rows.push({
           weight: 1.5,
           html: `
-            <tr style="font-weight:${fwVal};">
-              <td class="py-1 px-2.5" style="color:${bs.roomsColor};font-weight:${fwSubVal};">Room Tariff — ${escapeHtml(rm.roomType)} (Room ${escapeHtml(rm.roomNo || '-')})<span class="text-[10px] block" style="color:${bs.roomsColor};opacity:0.82;font-weight:${fwSubVal};">${escapeHtml(stayNote.trim())} | Base: ₹${rm.lineBase.toFixed(2)} | <span style="color:${bs.cgstColor};">CGST (${rm.lineCgstPct}%): ₹${rm.lineCgstAmt.toFixed(2)}</span> + <span style="color:${bs.sgstColor};">SGST (${rm.lineSgstPct}%): ₹${rm.lineSgstAmt.toFixed(2)}</span></span></td>
-              <td class="py-1 px-2.5 text-center" style="color:${bs.roomsColor};font-weight:${fwSubVal};">${rmNights}</td>
-              <td class="py-1 px-2.5 text-right" style="color:${bs.roomsColor};font-weight:${fwSubVal};">${(parseFloat(rm.tariffPerNight) || 0).toFixed(2)}</td>
-              <td class="py-1 px-2.5 text-right" style="color:${bs.roomsColor};font-weight:${fwVal};">${lineAmt.toFixed(2)}</td>
+            <tr style="font-weight:${fwVal};${roomCss}">
+              <td class="py-1 px-2.5" style="font-weight:${fwSubVal};${roomCss}">Room Tariff — ${escapeHtml(rm.roomType)} (Room ${escapeHtml(rm.roomNo || '-')})<span class="text-[10px] block" style="opacity:0.85;font-weight:${fwSubVal};${roomCss}">${escapeHtml(stayNote.trim())} | Base: ₹${rm.lineBase.toFixed(2)} | <span style="${cgstCss}">CGST (${rm.lineCgstPct}%): ₹${rm.lineCgstAmt.toFixed(2)}</span> + <span style="${sgstCss}">SGST (${rm.lineSgstPct}%): ₹${rm.lineSgstAmt.toFixed(2)}</span></span></td>
+              <td class="py-1 px-2.5 text-center" style="font-weight:${fwSubVal};${roomCss}">${rmNights}</td>
+              <td class="py-1 px-2.5 text-right" style="font-weight:${fwSubVal};${roomCss}">${(parseFloat(rm.tariffPerNight) || 0).toFixed(2)}</td>
+              <td class="py-1 px-2.5 text-right" style="font-weight:${fwVal};${roomCss}">${lineAmt.toFixed(2)}</td>
             </tr>
           `,
           amount: lineAmt
@@ -4282,11 +4743,11 @@
         rows.push({
           weight: 0.85,
           html: `
-            <tr style="font-weight:${fwSubVal};">
-              <td class="py-0.5 px-2.5" style="color:${bs.foodColor};font-weight:${fwSubVal};">Food: ${escapeHtml(f.name || 'Item')}</td>
-              <td class="py-0.5 px-2.5 text-center" style="color:${bs.foodColor};font-weight:${fwSubVal};">${escapeHtml(f.qty)}</td>
-              <td class="py-0.5 px-2.5 text-right" style="color:${bs.foodColor};font-weight:${fwSubVal};">${(parseFloat(f.rate) || 0).toFixed(2)}</td>
-              <td class="py-0.5 px-2.5 text-right" style="color:${bs.foodColor};font-weight:${fwVal};">${amt.toFixed(2)}</td>
+            <tr style="font-weight:${fwSubVal};${foodCss}">
+              <td class="py-0.5 px-2.5" style="font-weight:${fwSubVal};${foodCss}">Food: ${escapeHtml(f.name || 'Item')}</td>
+              <td class="py-0.5 px-2.5 text-center" style="font-weight:${fwSubVal};${foodCss}">${escapeHtml(f.qty)}</td>
+              <td class="py-0.5 px-2.5 text-right" style="font-weight:${fwSubVal};${foodCss}">${(parseFloat(f.rate) || 0).toFixed(2)}</td>
+              <td class="py-0.5 px-2.5 text-right" style="font-weight:${fwVal};${foodCss}">${amt.toFixed(2)}</td>
             </tr>
           `,
           amount: amt
@@ -4298,11 +4759,11 @@
         rows.push({
           weight: 0.85,
           html: `
-            <tr style="font-weight:${fwSubVal};">
-              <td class="py-0.5 px-2.5" style="color:${bs.servicesColor};font-weight:${fwSubVal};">Service: ${escapeHtml(s.name || 'Extra Service')}</td>
-              <td class="py-0.5 px-2.5 text-center" style="color:${bs.servicesColor};font-weight:${fwSubVal};">1</td>
-              <td class="py-0.5 px-2.5 text-right" style="color:${bs.servicesColor};font-weight:${fwSubVal};">${amt.toFixed(2)}</td>
-              <td class="py-0.5 px-2.5 text-right" style="color:${bs.servicesColor};font-weight:${fwVal};">${amt.toFixed(2)}</td>
+            <tr style="font-weight:${fwSubVal};${srvCss}">
+              <td class="py-0.5 px-2.5" style="font-weight:${fwSubVal};${srvCss}">Service: ${escapeHtml(s.name || 'Extra Service')}</td>
+              <td class="py-0.5 px-2.5 text-center" style="font-weight:${fwSubVal};${srvCss}">1</td>
+              <td class="py-0.5 px-2.5 text-right" style="font-weight:${fwSubVal};${srvCss}">${amt.toFixed(2)}</td>
+              <td class="py-0.5 px-2.5 text-right" style="font-weight:${fwVal};${srvCss}">${amt.toFixed(2)}</td>
             </tr>
           `,
           amount: amt
@@ -4317,6 +4778,29 @@
       const fw = bs.isBold ? 'font-bold' : 'font-normal';
       const fwSemi = bs.isBold ? 'font-semibold' : 'font-normal';
       const fwMed = bs.isBold ? 'font-medium' : 'font-normal';
+
+      const allCss = buildInlineElementStyle(bs, 'all');
+      const headerCss = buildInlineElementStyle(bs, 'header');
+      const guestCss = buildInlineElementStyle(bs, 'guest');
+      const thCss = buildInlineElementStyle(bs, 'tableHeader');
+      const roomCss = buildInlineElementStyle(bs, 'rooms');
+      const foodCss = buildInlineElementStyle(bs, 'food');
+      const srvCss = buildInlineElementStyle(bs, 'services');
+      const cgstCss = buildInlineElementStyle(bs, 'cgst');
+      const sgstCss = buildInlineElementStyle(bs, 'sgst');
+      const totalsCss = buildInlineElementStyle(bs, 'totals');
+
+      const ps = bs.pageSetup || DEFAULT_PAGE_SETUP;
+      const dims = getPaperDimensionsMm(ps);
+      const scaleFactor = (ps.scalePct || 100) / 100;
+      const padStyle = `padding:${ps.marginTop}mm ${ps.marginRight}mm ${ps.marginBottom}mm ${ps.marginLeft}mm;`;
+      const sheetBoxStyle = isLivePrintPreviewActive
+        ? `width:${dims.widthMm}mm;max-width:100%;min-height:${dims.heightMm}mm;${padStyle}${allCss}`
+        : `${padStyle}${allCss}`;
+      const innerScaleStyle = scaleFactor !== 1
+        ? `zoom:${scaleFactor};`
+        : '';
+
       const roomSummaryStr = m.rooms.map(r => `${r.roomType}${r.roomNo ? ' #' + r.roomNo : ''}`).join(', ') || '-';
       const headerFontClass = settings.font || 'font-heritage-cormorant';
       const bodyFontClass = bs.fontClass || 'font-modern-inter';
@@ -4324,10 +4808,10 @@
         ? `<img src="${settings.logo}" alt="Logo" class="w-12 h-12 object-contain mb-1 shrink-0" />`
         : '';
       const taglineHtml = settings.tagline
-        ? `<p class="text-xs text-amber-800 italic ${fwSemi} mt-0.5">${escapeHtml(settings.tagline)}</p>`
+        ? `<p class="text-xs text-amber-800 italic ${fwSemi} mt-0.5" style="${headerCss}">${escapeHtml(settings.tagline)}</p>`
         : '';
       const gstHtml = settings.gst
-        ? `<p class="text-xs ${fw} text-slate-700 mt-0.5">GSTIN: ${escapeHtml(settings.gst)}</p>`
+        ? `<p class="text-xs ${fw} text-slate-700 mt-0.5" style="${headerCss}">GSTIN: ${escapeHtml(settings.gst)}</p>`
         : '';
 
       const carryRowHtml = carriedForwardAmt > 0
@@ -4341,19 +4825,19 @@
       const pageSubtotalRowHtml = totalPages > 1
         ? `<tr class="bg-slate-50 border-t border-slate-300">
              <td class="py-0.5 px-2.5 text-[11px] ${fw} text-slate-700" colspan="3">${isLastPage ? 'Items Subtotal (Before Taxes & Adjustments)' : `Total Carried Forward to Page ${pageNum + 1}`}</td>
-             <td class="py-0.5 px-2.5 text-[11px] text-right ${fw}" style="color:${bs.totalsColor};">${pageRunningTotal.toFixed(2)}</td>
+             <td class="py-0.5 px-2.5 text-[11px] text-right ${fw}" style="${totalsCss}">${pageRunningTotal.toFixed(2)}</td>
            </tr>`
         : '';
 
       const perRoomTaxBreakdownHtml = m.rooms.length > 0
         ? m.rooms.map(rm => `
-            <div class="text-[9px] leading-tight pl-1 border-b border-slate-200 pb-0.5 mb-0.5" style="color:${bs.roomsColor};">
+            <div class="text-[9px] leading-tight pl-1 border-b border-slate-200 pb-0.5 mb-0.5" style="${roomCss}">
               <div class="flex justify-between ${fwSemi}">
                 <span>• ${escapeHtml(rm.roomType)} #${escapeHtml(rm.roomNo || '-')} (Base: ₹${rm.lineBase.toFixed(2)}):</span>
                 <span>Incl: ₹${rm.lineIncl.toFixed(2)}</span>
               </div>
               <div class="flex justify-between pl-2">
-                <span><span style="color:${bs.cgstColor};">CGST (${rm.lineCgstPct}%): ₹${rm.lineCgstAmt.toFixed(2)}</span> + <span style="color:${bs.sgstColor};">SGST (${rm.lineSgstPct}%): ₹${rm.lineSgstAmt.toFixed(2)}</span></span>
+                <span><span style="${cgstCss}">CGST (${rm.lineCgstPct}%): ₹${rm.lineCgstAmt.toFixed(2)}</span> + <span style="${sgstCss}">SGST (${rm.lineSgstPct}%): ₹${rm.lineSgstAmt.toFixed(2)}</span></span>
                 <span class="${fwSemi}">Tax: ₹${(rm.lineCgstAmt + rm.lineSgstAmt).toFixed(2)}</span>
               </div>
             </div>
@@ -4363,18 +4847,18 @@
       const hasSrvGst = m.srvTax > 0;
       const serviceBreakdownHtml = (m.srvSub > 0 || m.srvTax > 0)
         ? `
-          <div class="mt-1 pt-1 space-y-0.5 border-t border-slate-200" style="color:${bs.servicesColor};">
+          <div class="mt-1 pt-1 space-y-0.5 border-t border-slate-200" style="${srvCss}">
             <p class="${fw} underline">Extra Services ${hasSrvGst ? 'Tax Breakdown' : 'Summary (Without GST)'}</p>
             <div class="flex justify-between">
               <span>Services Amount (Without GST):</span>
               <span>₹${m.srvSub.toFixed(2)}</span>
             </div>
             ${hasSrvGst ? `
-            <div class="flex justify-between" style="color:${bs.cgstColor};">
+            <div class="flex justify-between" style="${cgstCss}">
               <span>CGST (${m.srvCgstPct}%):</span>
               <span>₹${m.srvCgstAmt.toFixed(2)}</span>
             </div>
-            <div class="flex justify-between" style="color:${bs.sgstColor};">
+            <div class="flex justify-between" style="${sgstCss}">
               <span>SGST (${m.srvSgstPct}%):</span>
               <span>₹${m.srvSgstAmt.toFixed(2)}</span>
             </div>
@@ -4397,42 +4881,42 @@
         : '';
 
       const summarySectionHtml = isLastPage ? `
-        <div class="mt-2 pt-1.5 border-t border-slate-300 grid grid-cols-2 gap-2.5 text-[10.5px] leading-tight">
+        <div class="hms-summary-keep-together mt-2 pt-1.5 border-t border-slate-300 grid grid-cols-2 gap-2.5 text-[10.5px] leading-tight">
           <div class="bg-slate-50 p-1.5 space-y-0.5 rounded border border-slate-200">
-            <p class="${fw} underline" style="color:${bs.roomsColor};">Room Tariff Tax Breakdown (Inclusive)</p>
+            <p class="${fw} underline" style="${roomCss}">Room Tariff Tax Breakdown (Inclusive)</p>
             ${perRoomTaxBreakdownHtml}
-            <div class="flex justify-between" style="color:${bs.roomsColor};">
+            <div class="flex justify-between" style="${roomCss}">
               <span>Room Base Tariff (Excl. Tax):</span>
               <span>₹${m.baseExclTax.toFixed(2)}</span>
             </div>
-            <div class="flex justify-between" style="color:${bs.cgstColor};">
+            <div class="flex justify-between" style="${cgstCss}">
               <span>CGST (${m.cgstPct}%):</span>
               <span>₹${m.cgstAmt.toFixed(2)}</span>
             </div>
-            <div class="flex justify-between" style="color:${bs.sgstColor};">
+            <div class="flex justify-between" style="${sgstCss}">
               <span>SGST (${m.sgstPct}%):</span>
               <span>₹${m.sgstAmt.toFixed(2)}</span>
             </div>
-            <div class="flex justify-between ${fw} border-t border-slate-200 pt-0.5" style="color:${bs.totalsColor};">
+            <div class="flex justify-between ${fw} border-t border-slate-200 pt-0.5" style="${totalsCss}">
               <span>Total Room Tax:</span>
               <span>₹${m.totalRoomTax.toFixed(2)}</span>
             </div>
-            <div class="flex justify-between ${fw} border-t border-slate-200 pt-0.5" style="color:${bs.roomsColor};">
+            <div class="flex justify-between ${fw} border-t border-slate-200 pt-0.5" style="${roomCss}">
               <span>Total Room Tariff (with taxes):</span>
               <span>₹${m.totalRoomIncl.toFixed(2)}</span>
             </div>
 
-            <div class="mt-1 pt-1 space-y-0.5 border-t border-slate-200" style="color:${bs.foodColor};">
+            <div class="mt-1 pt-1 space-y-0.5 border-t border-slate-200" style="${foodCss}">
               <p class="${fw} underline">Food Tax Breakdown</p>
               <div class="flex justify-between">
                 <span>Food Amount (Without Tax):</span>
                 <span>₹${m.foodSub.toFixed(2)}</span>
               </div>
-              <div class="flex justify-between" style="color:${bs.cgstColor};">
+              <div class="flex justify-between" style="${cgstCss}">
                 <span>CGST (${m.foodCgstPct}%):</span>
                 <span>₹${m.foodCgstAmt.toFixed(2)}</span>
               </div>
-              <div class="flex justify-between" style="color:${bs.sgstColor};">
+              <div class="flex justify-between" style="${sgstCss}">
                 <span>SGST (${m.foodSgstPct}%):</span>
                 <span>₹${m.foodSgstAmt.toFixed(2)}</span>
               </div>
@@ -4446,40 +4930,40 @@
           </div>
 
           <div class="space-y-0.5">
-            <div class="flex justify-between" style="color:${bs.roomsColor};">
+            <div class="flex justify-between" style="${roomCss}">
               <span>Total Room Charges (Incl. GST):</span>
               <span class="${fwSemi}">₹${m.totalRoomIncl.toFixed(2)}</span>
             </div>
-            <div class="flex justify-between" style="color:${bs.foodColor};">
+            <div class="flex justify-between" style="${foodCss}">
               <span>Food Without Tax:</span>
               <span class="${fwSemi}">₹${m.foodSub.toFixed(2)}</span>
             </div>
-            <div class="flex justify-between" style="color:${bs.foodColor};">
-              <span>Food <span style="color:${bs.cgstColor};">CGST (${m.foodCgstPct}%): ₹${m.foodCgstAmt.toFixed(2)}</span> + <span style="color:${bs.sgstColor};">SGST (${m.foodSgstPct}%): ₹${m.foodSgstAmt.toFixed(2)}</span>:</span>
+            <div class="flex justify-between" style="${foodCss}">
+              <span>Food <span style="${cgstCss}">CGST (${m.foodCgstPct}%): ₹${m.foodCgstAmt.toFixed(2)}</span> + <span style="${sgstCss}">SGST (${m.foodSgstPct}%): ₹${m.foodSgstAmt.toFixed(2)}</span>:</span>
               <span class="${fwSemi}">₹${m.foodTax.toFixed(2)}</span>
             </div>
-            <div class="flex justify-between ${fwSemi}" style="color:${bs.foodColor};">
+            <div class="flex justify-between ${fwSemi}" style="${foodCss}">
               <span>Food Total (With GST):</span>
               <span>₹${m.foodWithTax.toFixed(2)}</span>
             </div>
             ${(m.srvSub > 0 || m.srvTax > 0) ? `
-            <div class="flex justify-between" style="color:${bs.servicesColor};">
+            <div class="flex justify-between" style="${srvCss}">
               <span>Extra Services (Without GST):</span>
               <span class="${fwSemi}">₹${m.srvSub.toFixed(2)}</span>
             </div>
             ${hasSrvGst ? `
-            <div class="flex justify-between" style="color:${bs.servicesColor};">
-              <span>Services <span style="color:${bs.cgstColor};">CGST (${m.srvCgstPct}%): ₹${m.srvCgstAmt.toFixed(2)}</span> + <span style="color:${bs.sgstColor};">SGST (${m.srvSgstPct}%): ₹${m.srvSgstAmt.toFixed(2)}</span>:</span>
+            <div class="flex justify-between" style="${srvCss}">
+              <span>Services <span style="${cgstCss}">CGST (${m.srvCgstPct}%): ₹${m.srvCgstAmt.toFixed(2)}</span> + <span style="${sgstCss}">SGST (${m.srvSgstPct}%): ₹${m.srvSgstAmt.toFixed(2)}</span>:</span>
               <span class="${fwSemi}">₹${m.srvTax.toFixed(2)}</span>
             </div>
             ` : ''}
-            <div class="flex justify-between ${fwSemi}" style="color:${bs.servicesColor};">
+            <div class="flex justify-between ${fwSemi}" style="${srvCss}">
               <span>Extra Services Total (${hasSrvGst ? 'With GST' : 'Without GST'}):</span>
               <span>₹${m.srvWithTax.toFixed(2)}</span>
             </div>
             ` : ''}
             ${discountRowHtml}
-            <div class="flex justify-between ${fw} border-t border-slate-300 pt-0.5" style="color:${bs.totalsColor};">
+            <div class="flex justify-between ${fw} border-t border-slate-300 pt-0.5" style="${totalsCss}">
               <span>Grand Total (Room + Food${(m.srvSub > 0 || m.srvTax > 0) ? ' + Services' : ''}):</span>
               <span>₹${m.netBillAfterDiscount.toFixed(2)}</span>
             </div>
@@ -4499,13 +4983,13 @@
               <span>₹${m.refundDue.toFixed(2)}</span>
             </div>
             ` : ''}
-            <div class="flex justify-between text-xs px-2 py-1 ${fw} bg-amber-100 rounded border border-amber-300" style="color:${bs.totalsColor};">
+            <div class="flex justify-between text-xs px-2 py-1 ${fw} bg-amber-100 rounded border border-amber-300" style="${totalsCss}">
               <span>Total Payable Amount:</span>
               <span>₹${m.netPayable.toFixed(2)}</span>
             </div>
             <div class="bg-slate-50 border border-slate-200 rounded px-2 py-0.5 text-[10px] text-slate-700">
               <span class="${fwSemi} text-slate-600">Total Payable Amount: </span>
-              <span class="${fw}" style="color:${bs.totalsColor};">${escapeHtml(numberToIndianWords(m.netPayable))}</span>
+              <span class="${fw}" style="${totalsCss}">${escapeHtml(numberToIndianWords(m.netPayable))}</span>
             </div>
             ${m.advance > 0 ? `
             <div class="bg-blue-50/80 border border-blue-200 rounded px-2 py-0.5 text-[9.5px] text-blue-950 space-y-0.5">
@@ -4530,15 +5014,15 @@
       const footerEoe = settings.footerEoe ?? 'E & O E';
 
       return `
-        <div class="hms-page-sheet p-4 ${bodyFontClass} ${pageNum > 1 ? 'border-t-2 border-dashed border-slate-300' : ''}">
-          <div>
-            <div class="flex items-start justify-between border-b-2 border-slate-800 pb-2 gap-3">
+        <div class="hms-page-sheet ${bodyFontClass} ${(!isLivePrintPreviewActive && pageNum > 1) ? 'border-t-2 border-dashed border-slate-300' : ''}" style="${sheetBoxStyle}">
+          <div style="${innerScaleStyle}">
+            <div class="flex items-start justify-between border-b-2 border-slate-800 pb-2 gap-3" style="${headerCss}">
               <div class="flex flex-col items-start">
                 ${logoHtml}
                 <div>
-                  <h1 class="text-xl ${fw} text-slate-900 tracking-wide ${headerFontClass}">${escapeHtml(settings.name)}</h1>
+                  <h1 class="text-xl ${fw} text-slate-900 tracking-wide ${headerFontClass}" style="${headerCss}">${escapeHtml(settings.name)}</h1>
                   ${taglineHtml}
-                  <p class="text-[11px] text-slate-600 mt-0.5 ${fwMed}">${escapeHtml(settings.address)}</p>
+                  <p class="text-[11px] text-slate-600 mt-0.5 ${fwMed}" style="${headerCss}">${escapeHtml(settings.address)}</p>
                   ${gstHtml}
                 </div>
               </div>
@@ -4549,8 +5033,8 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-3 py-1.5 text-[11px] border-b border-slate-200">
-              <div class="space-y-0.5" style="color:${bs.billedToColor};">
+            <div class="grid grid-cols-2 gap-3 py-1.5 text-[11px] border-b border-slate-200" style="${guestCss}">
+              <div class="space-y-0.5" style="${guestCss}">
                 <p class="text-[9px] ${fw} uppercase tracking-wider opacity-75">Billed To (Guest Details)</p>
                 <p class="${fw} text-xs">${escapeHtml(d.customerName || 'Guest Name')}</p>
                 <p class="${fwMed} opacity-90">${escapeHtml(d.address || '-')}</p>
@@ -4558,7 +5042,7 @@
                 <p class="${fwMed} opacity-90">ID: <span class="${fwSemi}">${escapeHtml(d.idNo ? `${d.idProof} (${d.idNo})` : d.idProof)}</span></p>
                 ${(d.panNo && d.panNo.trim()) ? `<p class="${fwMed} opacity-90">PAN Card No: <span class="${fwSemi}">${escapeHtml(d.panNo.trim())}</span></p>` : ''}
               </div>
-              <div class="space-y-0.5 text-right" style="color:${bs.staySummaryColor};">
+              <div class="space-y-0.5 text-right" style="${guestCss}">
                 <p class="text-[9px] ${fw} uppercase tracking-wider opacity-75">Stay Summary</p>
                 <p class="${fwMed} opacity-90">Rooms: <span class="${fw}">${escapeHtml(roomSummaryStr)}</span></p>
                 <p class="${fwMed} opacity-90">Check-In: <span class="${fwSemi}">${escapeHtml(formatDateDMY(d.checkIn))}</span></p>
@@ -4568,13 +5052,13 @@
             </div>
 
             <div class="mt-2">
-              <table class="w-full text-[11px] border-collapse">
+              <table class="hms-invoice-table w-full text-[11px] border-collapse">
                 <thead>
-                  <tr class="bg-slate-100 border-y border-slate-300 text-slate-700">
-                    <th class="py-1 px-2.5 text-left ${fw}">Description / Particulars</th>
-                    <th class="py-1 px-2.5 text-center ${fw}">Qty / Nights</th>
-                    <th class="py-1 px-2.5 text-right ${fw}">Rate (₹)</th>
-                    <th class="py-1 px-2.5 text-right ${fw}">Amount (₹)</th>
+                  <tr class="bg-slate-100 border-y border-slate-300 text-slate-700" style="${thCss}">
+                    <th class="py-1 px-2.5 text-left ${fw}" style="${thCss}">Description / Particulars</th>
+                    <th class="py-1 px-2.5 text-center ${fw}" style="${thCss}">Qty / Nights</th>
+                    <th class="py-1 px-2.5 text-right ${fw}" style="${thCss}">Rate (₹)</th>
+                    <th class="py-1 px-2.5 text-right ${fw}" style="${thCss}">Amount (₹)</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-200">
@@ -4588,7 +5072,7 @@
             ${summarySectionHtml}
           </div>
 
-          <div class="mt-2.5 pt-2 text-[10px] border-t border-slate-200 grid grid-cols-3 items-end gap-2 text-slate-600">
+          <div class="hms-footer-keep-together mt-2.5 pt-2 text-[10px] border-t border-slate-200 grid grid-cols-3 items-end gap-2 text-slate-600" style="${innerScaleStyle}">
             <div>
               <p class="${fwSemi} text-slate-700">${escapeHtml(footerGreeting)}</p>
               ${isLastPage ? `<p class="whitespace-pre-line text-slate-500 ${fwMed}">${escapeHtml(footerTerms)}</p>` : ''}
@@ -4616,11 +5100,17 @@
       const bs = getBillStyle();
       const allRows = buildInvoiceParticularRows(d, m, bs);
 
-      // Continuous A4 pagination: fill pages cleanly without leaving half of page 2 blank,
-      // and reserve realistic summary space on the final page so multi-item invoices land cleanly on 2-3 pages instead of spilling onto page 4
-      const regularPageWeightCap = 34;
+      const ps = bs.pageSetup || DEFAULT_PAGE_SETUP;
+      const scaleFactor = (ps.scalePct || 100) / 100;
+      const orientFactor = ps.orientation === 'landscape' ? 0.68 : 1.0;
+      const verticalMarginMm = (ps.marginTop || 8) + (ps.marginBottom || 8);
+      const marginFactor = Math.max(0.75, (297 - verticalMarginMm) / 281);
+      const effectiveCapacityFactor = (orientFactor * marginFactor) / Math.max(0.7, scaleFactor);
+
+      // Continuous multi-page pagination (supports 1 to 5+ pages cleanly with repeated table headers and zero half-blank pages)
+      const regularPageWeightCap = Math.max(16, Math.round(34 * effectiveCapacityFactor * 2) / 2);
       const summaryExtraWeight = Math.max(0, m.rooms.length - 1) * 1.15 + ((m.srvSub > 0 || m.srvTax > 0) ? 1.5 : 0) + (m.advance > 0 ? 1.0 : 0);
-      const lastPageWeightCap = Math.max(10, Math.round((21.5 - summaryExtraWeight) * 2) / 2);
+      const lastPageWeightCap = Math.max(10, Math.round((21.5 * effectiveCapacityFactor - summaryExtraWeight) * 2) / 2);
 
       const chunks = [];
       if (allRows.length === 0) {
@@ -4642,13 +5132,6 @@
               endIdx++;
             }
             if (endIdx === cursor) endIdx = cursor + 1;
-            const remainingAfterChunk = allRows.length - endIdx;
-            let remAfterWeight = 0;
-            for (let j = endIdx; j < allRows.length; j++) remAfterWeight += (allRows[j].weight || 1);
-            // If remaining rows fit comfortably with summary on the next page, don't shave off extra rows into a sparse intermediate page
-            if (remainingAfterChunk > 0 && remAfterWeight <= lastPageWeightCap && accWeight + remAfterWeight <= regularPageWeightCap + 4) {
-              // Keep balanced split
-            }
             chunks.push(allRows.slice(cursor, endIdx));
             cursor = endIdx;
           }
@@ -4740,7 +5223,10 @@
       const sheets = renderMultiPageInvoice();
       const baseName = getGuestFileBaseName();
       const selectedDpi = parseInt(document.getElementById('pdfDpiSelect')?.value || '600', 10) || 600;
-      const filename = `${baseName}_A4_${selectedDpi}DPI.pdf`;
+      const bs = getBillStyle();
+      const ps = bs.pageSetup || DEFAULT_PAGE_SETUP;
+      const dims = getPaperDimensionsMm(ps);
+      const filename = `${baseName}_${ps.paperSize || 'A4'}_${selectedDpi}DPI.pdf`;
       const jsPDFConstructor = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : window.jsPDF;
 
       if (typeof html2pdf === 'undefined' || !jsPDFConstructor) {
@@ -4756,21 +5242,23 @@
         saveBtn.innerHTML = `⏳ Generating PDF...`;
       }
 
-      const targetW = 210;
-      const targetH = 297;
+      const targetW = dims.widthMm;
+      const targetH = dims.heightMm;
       const renderScale = selectedDpi >= 300 ? 3 : 2.5;
       const jpegQuality = 0.92;
+      const pxW = Math.round(targetW * 3.7795275591);
+      const pxH = Math.round(targetH * 3.7795275591);
 
       const pdf = new jsPDFConstructor({
         unit: 'mm',
         format: [targetW, targetH],
-        orientation: 'portrait',
+        orientation: ps.orientation || 'portrait',
         compress: true
       });
 
       const sheetList = Array.from(sheets).filter(s => s && s.innerText && s.innerText.trim().length > 0);
 
-      // Visible-opacity fixed stage at (0,0) behind UI overlay so html2canvas renders full 210x297mm A4 cleanly without cutting
+      // Visible-opacity fixed stage at (0,0) behind UI overlay so html2canvas renders full page cleanly without cutting
       const stageHost = document.createElement('div');
       stageHost.style.position = 'fixed';
       stageHost.style.left = '0';
@@ -4794,8 +5282,10 @@
           clone.style.height = 'auto';
           clone.style.overflow = 'visible';
           clone.style.margin = '0';
-          clone.style.padding = '8mm 10mm';
+          clone.style.padding = `${ps.marginTop}mm ${ps.marginRight}mm ${ps.marginBottom}mm ${ps.marginLeft}mm`;
           clone.style.background = '#ffffff';
+          clone.style.boxShadow = 'none';
+          clone.style.border = 'none';
           clone.style.display = 'flex';
           clone.style.flexDirection = 'column';
           clone.style.justifyContent = 'space-between';
@@ -4803,15 +5293,15 @@
           stageHost.innerHTML = '';
           stageHost.appendChild(clone);
 
-          const measuredH = Math.max(clone.scrollHeight, clone.offsetHeight, 1123);
-          const scaleRatio = measuredH > 1123 ? (1123 / measuredH) : 1;
+          const measuredH = Math.max(clone.scrollHeight, clone.offsetHeight, pxH);
+          const scaleRatio = measuredH > pxH ? (pxH / measuredH) : 1;
           if (scaleRatio < 1) {
             clone.style.transformOrigin = 'top left';
             clone.style.transform = `scale(${scaleRatio.toFixed(4)})`;
             clone.style.width = `${(targetW / scaleRatio).toFixed(2)}mm`;
           }
 
-          const renderH = Math.min(measuredH, 1123);
+          const renderH = Math.min(measuredH, pxH);
 
           return html2pdf()
             .set({
@@ -4827,18 +5317,18 @@
                 scrollY: 0,
                 x: 0,
                 y: 0,
-                width: 794,
+                width: pxW,
                 height: renderH,
-                windowWidth: 794,
+                windowWidth: pxW,
                 windowHeight: renderH
               },
-              jsPDF: { unit: 'mm', format: [targetW, targetH], orientation: 'portrait', compress: true }
+              jsPDF: { unit: 'mm', format: [targetW, targetH], orientation: ps.orientation || 'portrait', compress: true }
             })
             .from(clone)
             .toCanvas()
             .get('canvas')
             .then(canvas => {
-              if (idx > 0) pdf.addPage([targetW, targetH], 'portrait');
+              if (idx > 0) pdf.addPage([targetW, targetH], ps.orientation || 'portrait');
               const imgData = canvas.toDataURL('image/jpeg', jpegQuality);
               pdf.addImage(imgData, 'JPEG', 0, 0, targetW, targetH, `page_${idx + 1}`, 'FAST');
             });
@@ -4872,7 +5362,11 @@
       const baseName = getGuestFileBaseName();
       document.title = baseName;
 
-      // Isolate pure A4 invoice sheets in a dedicated top-level print portal so no dashboard/form/toolbar ever prints
+      const bs = getBillStyle();
+      const ps = bs.pageSetup || DEFAULT_PAGE_SETUP;
+      applyDynamicPageSetupCSS(ps);
+
+      // Isolate pure invoice sheets in a dedicated top-level print portal so no dashboard/form/toolbar ever prints
       let portal = document.getElementById('invoice-print-portal');
       if (!portal) {
         portal = document.createElement('div');
@@ -4884,6 +5378,9 @@
       Array.from(sheets).forEach(sheet => {
         const clone = sheet.cloneNode(true);
         clone.classList.remove('border-t-2', 'border-dashed', 'border-slate-300', 'border-black');
+        clone.style.boxShadow = 'none';
+        clone.style.border = 'none';
+        clone.style.padding = `${ps.marginTop}mm ${ps.marginRight}mm ${ps.marginBottom}mm ${ps.marginLeft}mm`;
         portal.appendChild(clone);
       });
       document.body.classList.add('printing-invoice-active');
