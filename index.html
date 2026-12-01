@@ -15,13 +15,20 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Merriweather:wght@400;700&family=Montserrat:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Poppins:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
     body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
     .font-heritage-playfair { font-family: 'Playfair Display', serif; }
     .font-heritage-cinzel { font-family: 'Cinzel', serif; }
     .font-heritage-cormorant { font-family: 'Cormorant Garamond', serif; }
     .font-modern-inter { font-family: 'Inter', sans-serif; }
+    .font-excel-calibri { font-family: Calibri, 'Segoe UI', 'Roboto', sans-serif; }
+    .font-excel-arial { font-family: Arial, 'Helvetica Neue', sans-serif; }
+    .font-excel-times { font-family: 'Times New Roman', 'Merriweather', serif; }
+    .font-excel-georgia { font-family: Georgia, 'Lora', serif; }
+    .font-excel-roboto { font-family: 'Roboto', sans-serif; }
+    .font-excel-poppins { font-family: 'Poppins', sans-serif; }
+    .font-excel-montserrat { font-family: 'Montserrat', sans-serif; }
 
     @page {
       size: A4 portrait;
@@ -93,37 +100,11 @@
       .hms-page-sheet {
         width: 210mm !important;
         max-width: 210mm !important;
-        min-height: 296mm !important;
+        min-height: 294mm !important;
         height: auto !important;
         overflow: visible !important;
         margin: 0 !important;
-        padding: 8mm 10mm !important;
-        page-break-after: always !important;
-        break-after: page !important;
-        page-break-inside: avoid !important;
-        break-inside: avoid !important;
-        position: relative;
-        background: #ffffff !important;
-        box-sizing: border-box !important;
-        border: none !important;
-        display: flex !important;
-        flex-direction: column !important;
-        justify-content: space-between !important;
-      }
-      .hms-page-sheet:last-child {
-        page-break-after: auto !important;
-        break-after: auto !important;
-      }
-    }
-
-    .hms-page-sheet {
-        width: 210mm !important;
-        max-width: 210mm !important;
-        min-height: 296mm !important;
-        height: auto !important;
-        overflow: visible !important;
-        margin: 0 !important;
-        padding: 8mm 10mm !important;
+        padding: 7mm 9mm !important;
         page-break-after: always !important;
         break-after: page !important;
         page-break-inside: avoid !important;
@@ -506,6 +487,67 @@
             <button type="button" onclick="printInvoice()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-3.5 py-1.5 rounded-lg transition">
               🖨️ Print A4 Full
             </button>
+          </div>
+        </div>
+
+        <!-- Excel-Style Billing Formatting Toolbar (Fonts, Bold/Unbold, Selective Colors incl. CGST & SGST) -->
+        <div id="excel-billing-style-bar" class="bg-amber-50/80 rounded-xl shadow-sm border border-amber-200 p-2.5 space-y-2 text-[11px]">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="font-extrabold uppercase tracking-wider text-amber-950 mr-1">Excel Billing Style:</span>
+              <label for="billFontSelect" class="font-bold text-slate-700">Font:</label>
+              <select id="billFontSelect" onchange="onBillStyleChange()" class="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-800">
+                <option value="font-modern-inter">Inter (Default)</option>
+                <option value="font-excel-calibri">Calibri (Excel Classic)</option>
+                <option value="font-excel-arial">Arial</option>
+                <option value="font-excel-times">Times New Roman</option>
+                <option value="font-excel-georgia">Georgia</option>
+                <option value="font-excel-roboto">Roboto</option>
+                <option value="font-excel-poppins">Poppins</option>
+                <option value="font-excel-montserrat">Montserrat</option>
+                <option value="font-heritage-cormorant">Cormorant Garamond</option>
+                <option value="font-heritage-playfair">Playfair Display</option>
+                <option value="font-heritage-cinzel">Cinzel</option>
+              </select>
+
+              <button type="button" id="btn-bill-bold-toggle" onclick="toggleBillBoldMode()"
+                class="px-2.5 py-1 rounded-md border font-extrabold text-xs transition bg-slate-900 text-white border-slate-900"
+                title="Toggle Bold / Unbold across invoice">
+                B <span id="bill-bold-state-label" class="text-[10px] font-semibold">Bold</span>
+              </button>
+
+              <button type="button" onclick="resetBillStyleDefaults()"
+                class="px-2 py-1 rounded-md border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-bold text-[10px]">
+                ↺ Reset Style
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 pt-1.5 border-t border-amber-200/80">
+            <label class="inline-flex items-center gap-1 font-semibold text-slate-700 bg-white px-2 py-0.5 rounded border border-slate-200">
+              <span>CGST Color:</span>
+              <input type="color" id="colorCgstPicker" value="#334155" oninput="onBillStyleChange()" class="w-5 h-5 cursor-pointer border-0 bg-transparent p-0" />
+            </label>
+            <label class="inline-flex items-center gap-1 font-semibold text-slate-700 bg-white px-2 py-0.5 rounded border border-slate-200">
+              <span>SGST Color:</span>
+              <input type="color" id="colorSgstPicker" value="#334155" oninput="onBillStyleChange()" class="w-5 h-5 cursor-pointer border-0 bg-transparent p-0" />
+            </label>
+            <label class="inline-flex items-center gap-1 font-semibold text-slate-700 bg-white px-2 py-0.5 rounded border border-slate-200">
+              <span>Rooms Color:</span>
+              <input type="color" id="colorRoomsPicker" value="#0f172a" oninput="onBillStyleChange()" class="w-5 h-5 cursor-pointer border-0 bg-transparent p-0" />
+            </label>
+            <label class="inline-flex items-center gap-1 font-semibold text-slate-700 bg-white px-2 py-0.5 rounded border border-slate-200">
+              <span>Food Color:</span>
+              <input type="color" id="colorFoodPicker" value="#334155" oninput="onBillStyleChange()" class="w-5 h-5 cursor-pointer border-0 bg-transparent p-0" />
+            </label>
+            <label class="inline-flex items-center gap-1 font-semibold text-slate-700 bg-white px-2 py-0.5 rounded border border-slate-200">
+              <span>Services Color:</span>
+              <input type="color" id="colorServicesPicker" value="#334155" oninput="onBillStyleChange()" class="w-5 h-5 cursor-pointer border-0 bg-transparent p-0" />
+            </label>
+            <label class="inline-flex items-center gap-1 font-semibold text-slate-700 bg-white px-2 py-0.5 rounded border border-slate-200">
+              <span>Totals Color:</span>
+              <input type="color" id="colorTotalsPicker" value="#0f172a" oninput="onBillStyleChange()" class="w-5 h-5 cursor-pointer border-0 bg-transparent p-0" />
+            </label>
           </div>
         </div>
 
@@ -1082,6 +1124,13 @@
                 <option value="font-heritage-cinzel">Cinzel (Royal Estate)</option>
                 <option value="font-heritage-cormorant">Cormorant Garamond (Vintage Serif)</option>
                 <option value="font-modern-inter">Inter (Modern Clean)</option>
+                <option value="font-excel-calibri">Calibri (Excel Classic)</option>
+                <option value="font-excel-arial">Arial</option>
+                <option value="font-excel-times">Times New Roman</option>
+                <option value="font-excel-georgia">Georgia</option>
+                <option value="font-excel-roboto">Roboto</option>
+                <option value="font-excel-poppins">Poppins</option>
+                <option value="font-excel-montserrat">Montserrat</option>
               </select>
             </div>
             <div>
@@ -1731,6 +1780,7 @@
       renderRoomBookingsTable();
       renderRoomRows();
       renderRecordsTable();
+      syncBillStyleControlsFromState();
       updateLivePreview();
       closeRoomNumbersModal();
     }
@@ -4080,20 +4130,116 @@
         .replace(/"/g, '&quot;');
     }
 
-    function buildInvoiceParticularRows(d, m) {
+    const STORAGE_KEY_BILL_STYLE = 'hms_excel_bill_style_v1';
+    const DEFAULT_BILL_STYLE = {
+      fontClass: 'font-modern-inter',
+      isBold: true,
+      cgstColor: '#334155',
+      sgstColor: '#334155',
+      roomsColor: '#0f172a',
+      foodColor: '#334155',
+      servicesColor: '#334155',
+      totalsColor: '#0f172a'
+    };
+
+    function getBillStyle() {
+      let saved = {};
+      try {
+        saved = JSON.parse(localStorage.getItem(STORAGE_KEY_BILL_STYLE) || '{}') || {};
+      } catch (e) {
+        saved = {};
+      }
+      return {
+        fontClass: saved.fontClass || DEFAULT_BILL_STYLE.fontClass,
+        isBold: saved.isBold !== undefined ? Boolean(saved.isBold) : DEFAULT_BILL_STYLE.isBold,
+        cgstColor: saved.cgstColor || DEFAULT_BILL_STYLE.cgstColor,
+        sgstColor: saved.sgstColor || DEFAULT_BILL_STYLE.sgstColor,
+        roomsColor: saved.roomsColor || DEFAULT_BILL_STYLE.roomsColor,
+        foodColor: saved.foodColor || DEFAULT_BILL_STYLE.foodColor,
+        servicesColor: saved.servicesColor || DEFAULT_BILL_STYLE.servicesColor,
+        totalsColor: saved.totalsColor || DEFAULT_BILL_STYLE.totalsColor
+      };
+    }
+
+    function syncBillStyleControlsFromState(st) {
+      const s = st || getBillStyle();
+      const fontEl = document.getElementById('billFontSelect');
+      if (fontEl) fontEl.value = s.fontClass;
+
+      const boldBtn = document.getElementById('btn-bill-bold-toggle');
+      const boldLbl = document.getElementById('bill-bold-state-label');
+      if (boldBtn) {
+        boldBtn.className = s.isBold
+          ? 'px-2.5 py-1 rounded-md border font-extrabold text-xs transition bg-slate-900 text-white border-slate-900'
+          : 'px-2.5 py-1 rounded-md border font-normal text-xs transition bg-white text-slate-700 border-slate-300';
+      }
+      if (boldLbl) {
+        boldLbl.textContent = s.isBold ? 'Bold' : 'Unbold';
+      }
+
+      const map = [
+        ['colorCgstPicker', s.cgstColor],
+        ['colorSgstPicker', s.sgstColor],
+        ['colorRoomsPicker', s.roomsColor],
+        ['colorFoodPicker', s.foodColor],
+        ['colorServicesPicker', s.servicesColor],
+        ['colorTotalsPicker', s.totalsColor]
+      ];
+      map.forEach(([id, val]) => {
+        const el = document.getElementById(id);
+        if (el && val) el.value = val;
+      });
+    }
+
+    function onBillStyleChange() {
+      const cur = getBillStyle();
+      const next = {
+        fontClass: document.getElementById('billFontSelect')?.value || cur.fontClass,
+        isBold: cur.isBold,
+        cgstColor: document.getElementById('colorCgstPicker')?.value || cur.cgstColor,
+        sgstColor: document.getElementById('colorSgstPicker')?.value || cur.sgstColor,
+        roomsColor: document.getElementById('colorRoomsPicker')?.value || cur.roomsColor,
+        foodColor: document.getElementById('colorFoodPicker')?.value || cur.foodColor,
+        servicesColor: document.getElementById('colorServicesPicker')?.value || cur.servicesColor,
+        totalsColor: document.getElementById('colorTotalsPicker')?.value || cur.totalsColor
+      };
+      localStorage.setItem(STORAGE_KEY_BILL_STYLE, JSON.stringify(next));
+      syncBillStyleControlsFromState(next);
+      updateLivePreview();
+    }
+
+    function toggleBillBoldMode() {
+      const cur = getBillStyle();
+      const next = { ...cur, isBold: !cur.isBold };
+      localStorage.setItem(STORAGE_KEY_BILL_STYLE, JSON.stringify(next));
+      syncBillStyleControlsFromState(next);
+      updateLivePreview();
+    }
+
+    function resetBillStyleDefaults() {
+      localStorage.setItem(STORAGE_KEY_BILL_STYLE, JSON.stringify(DEFAULT_BILL_STYLE));
+      syncBillStyleControlsFromState(DEFAULT_BILL_STYLE);
+      updateLivePreview();
+    }
+
+    function buildInvoiceParticularRows(d, m, st) {
+      const bs = st || getBillStyle();
+      const fwVal = bs.isBold ? '700' : '400';
+      const fwSubVal = bs.isBold ? '600' : '400';
       const rows = [];
+
       m.rooms.forEach(rm => {
         const rmNights = rm.computedNights || calcRoomNights(rm, m.nights);
         const lineAmt = (parseFloat(rm.tariffPerNight) || 0) * rmNights;
         const stayNote = (rm.checkIn || rm.checkOut) ? ` (${formatDateDMY(rm.checkIn)} to ${rm.checkOut ? formatDateDMY(rm.checkOut) : 'Active'})` : '';
         rows.push({
-          weight: 1.75,
+          weight: 1.5,
           html: `
-            <tr>
-              <td class="py-1.5 px-2.5 font-medium text-slate-800">Room Tariff — ${escapeHtml(rm.roomType)} (Room ${escapeHtml(rm.roomNo || '-')})<span class="text-[10px] text-slate-500 block">${escapeHtml(stayNote.trim())} | Base: ₹${rm.lineBase.toFixed(2)} | CGST (${rm.lineCgstPct}%): ₹${rm.lineCgstAmt.toFixed(2)} + SGST (${rm.lineSgstPct}%): ₹${rm.lineSgstAmt.toFixed(2)}</span></td>
-              <td class="py-1.5 px-2.5 text-center text-slate-700">${rmNights}</td>
-              <td class="py-1.5 px-2.5 text-right text-slate-700">${(parseFloat(rm.tariffPerNight) || 0).toFixed(2)}</td>
-              <td class="py-1.5 px-2.5 text-right font-semibold text-slate-900">${lineAmt.toFixed(2)}</td>
+            <tr style="font-weight:${fwVal};">
+              <td class="py-1 px-2.5" style="color:${bs.roomsColor};font-weight:${fwSubVal};">Room Tariff — ${escapeHtml(rm.roomType)} (Room ${escapeHtml(rm.roomNo || '-')})<span class="text-[10px] block" style="color:${bs.roomsColor};opacity:0.82;font-weight:${fwSubVal};">${escapeHtml(stayNote.trim())} | Base: ₹${rm.lineBase.toFixed(2)} | <span style="color:${bs.cgstColor};">CGST (${rm.lineCgstPct}%): ₹${rm.lineCgstAmt.toFixed(2)}</span> + <span style="color:${bs.sgstColor};">SGST (${rm.lineSgstPct}%): ₹${rm.lineSgstAmt.toFixed(2)}</span></span></td>
+              <td class="py-1 px-2.5 text-center" style="color:${bs.roomsColor};font-weight:${fwSubVal};">${rmNights}</td>
+              <td class="py-1 px-2.5 text-right" style="color:${bs.roomsColor};font-weight:${fwSubVal};">${(parseFloat(rm.tariffPerNight) || 0).toFixed(2)}</td>
+              <td class="py-1 px-2.5 text-right" style="color:${bs.roomsColor};font-weight:${fwVal};">${lineAmt.toFixed(2)}</td>
             </tr>
           `,
           amount: lineAmt
@@ -4103,13 +4249,13 @@
       d.foodItems.forEach(f => {
         const amt = (parseFloat(f.qty) || 0) * (parseFloat(f.rate) || 0);
         rows.push({
-          weight: 1,
+          weight: 0.85,
           html: `
-            <tr>
-              <td class="py-1 px-2.5 text-slate-700">Food: ${escapeHtml(f.name || 'Item')}</td>
-              <td class="py-1 px-2.5 text-center text-slate-700">${escapeHtml(f.qty)}</td>
-              <td class="py-1 px-2.5 text-right text-slate-700">${(parseFloat(f.rate) || 0).toFixed(2)}</td>
-              <td class="py-1 px-2.5 text-right font-medium text-slate-900">${amt.toFixed(2)}</td>
+            <tr style="font-weight:${fwSubVal};">
+              <td class="py-0.5 px-2.5" style="color:${bs.foodColor};font-weight:${fwSubVal};">Food: ${escapeHtml(f.name || 'Item')}</td>
+              <td class="py-0.5 px-2.5 text-center" style="color:${bs.foodColor};font-weight:${fwSubVal};">${escapeHtml(f.qty)}</td>
+              <td class="py-0.5 px-2.5 text-right" style="color:${bs.foodColor};font-weight:${fwSubVal};">${(parseFloat(f.rate) || 0).toFixed(2)}</td>
+              <td class="py-0.5 px-2.5 text-right" style="color:${bs.foodColor};font-weight:${fwVal};">${amt.toFixed(2)}</td>
             </tr>
           `,
           amount: amt
@@ -4119,13 +4265,13 @@
       d.serviceItems.forEach(s => {
         const amt = parseFloat(s.amount) || 0;
         rows.push({
-          weight: 1,
+          weight: 0.85,
           html: `
-            <tr>
-              <td class="py-1 px-2.5 text-slate-700">Service: ${escapeHtml(s.name || 'Extra Service')}</td>
-              <td class="py-1 px-2.5 text-center text-slate-700">1</td>
-              <td class="py-1 px-2.5 text-right text-slate-700">${amt.toFixed(2)}</td>
-              <td class="py-1 px-2.5 text-right font-medium text-slate-900">${amt.toFixed(2)}</td>
+            <tr style="font-weight:${fwSubVal};">
+              <td class="py-0.5 px-2.5" style="color:${bs.servicesColor};font-weight:${fwSubVal};">Service: ${escapeHtml(s.name || 'Extra Service')}</td>
+              <td class="py-0.5 px-2.5 text-center" style="color:${bs.servicesColor};font-weight:${fwSubVal};">1</td>
+              <td class="py-0.5 px-2.5 text-right" style="color:${bs.servicesColor};font-weight:${fwSubVal};">${amt.toFixed(2)}</td>
+              <td class="py-0.5 px-2.5 text-right" style="color:${bs.servicesColor};font-weight:${fwVal};">${amt.toFixed(2)}</td>
             </tr>
           `,
           amount: amt
@@ -4135,44 +4281,49 @@
       return rows;
     }
 
-    function buildInvoicePageMarkup(d, m, pageRows, pageNum, totalPages, carriedForwardAmt, pageRunningTotal, isLastPage) {
+    function buildInvoicePageMarkup(d, m, pageRows, pageNum, totalPages, carriedForwardAmt, pageRunningTotal, isLastPage, billStyle) {
+      const bs = billStyle || getBillStyle();
+      const fw = bs.isBold ? 'font-bold' : 'font-normal';
+      const fwSemi = bs.isBold ? 'font-semibold' : 'font-normal';
+      const fwMed = bs.isBold ? 'font-medium' : 'font-normal';
       const roomSummaryStr = m.rooms.map(r => `${r.roomType}${r.roomNo ? ' #' + r.roomNo : ''}`).join(', ') || '-';
-      const fontClass = settings.font || 'font-heritage-cormorant';
+      const headerFontClass = settings.font || 'font-heritage-cormorant';
+      const bodyFontClass = bs.fontClass || 'font-modern-inter';
       const logoHtml = settings.logo
-        ? `<img src="${settings.logo}" alt="Logo" class="w-14 h-14 object-contain mb-1 shrink-0" />`
+        ? `<img src="${settings.logo}" alt="Logo" class="w-12 h-12 object-contain mb-1 shrink-0" />`
         : '';
       const taglineHtml = settings.tagline
-        ? `<p class="text-xs text-amber-800 italic font-semibold mt-0.5">${escapeHtml(settings.tagline)}</p>`
+        ? `<p class="text-xs text-amber-800 italic ${fwSemi} mt-0.5">${escapeHtml(settings.tagline)}</p>`
         : '';
       const gstHtml = settings.gst
-        ? `<p class="text-xs font-bold text-slate-700 mt-0.5">GSTIN: ${escapeHtml(settings.gst)}</p>`
+        ? `<p class="text-xs ${fw} text-slate-700 mt-0.5">GSTIN: ${escapeHtml(settings.gst)}</p>`
         : '';
 
       const carryRowHtml = carriedForwardAmt > 0
         ? `<tr class="bg-amber-50/70">
-             <td class="py-1 px-2.5 text-xs font-bold text-amber-900" colspan="3">Carried Forward (Page ${pageNum - 1} Total)</td>
-             <td class="py-1 px-2.5 text-xs text-right font-bold text-amber-900">${carriedForwardAmt.toFixed(2)}</td>
+             <td class="py-0.5 px-2.5 text-[11px] ${fw} text-amber-900" colspan="3">Carried Forward (Page ${pageNum - 1} Total)</td>
+             <td class="py-0.5 px-2.5 text-[11px] text-right ${fw} text-amber-900">${carriedForwardAmt.toFixed(2)}</td>
            </tr>`
         : '';
 
       const bodyRowsHtml = pageRows.map(r => r.html).join('');
       const pageSubtotalRowHtml = totalPages > 1
         ? `<tr class="bg-slate-50 border-t border-slate-300">
-             <td class="py-1 px-2.5 text-xs font-bold text-slate-700" colspan="3">${isLastPage ? 'Items Subtotal (Before Taxes & Adjustments)' : `Total Carried Forward to Page ${pageNum + 1}`}</td>
-             <td class="py-1 px-2.5 text-xs text-right font-bold text-slate-900">${pageRunningTotal.toFixed(2)}</td>
+             <td class="py-0.5 px-2.5 text-[11px] ${fw} text-slate-700" colspan="3">${isLastPage ? 'Items Subtotal (Before Taxes & Adjustments)' : `Total Carried Forward to Page ${pageNum + 1}`}</td>
+             <td class="py-0.5 px-2.5 text-[11px] text-right ${fw}" style="color:${bs.totalsColor};">${pageRunningTotal.toFixed(2)}</td>
            </tr>`
         : '';
 
       const perRoomTaxBreakdownHtml = m.rooms.length > 0
         ? m.rooms.map(rm => `
-            <div class="text-[9.5px] leading-tight text-slate-600 pl-1 border-b border-slate-200 pb-0.5 mb-0.5">
-              <div class="flex justify-between font-semibold text-slate-700">
+            <div class="text-[9px] leading-tight pl-1 border-b border-slate-200 pb-0.5 mb-0.5" style="color:${bs.roomsColor};">
+              <div class="flex justify-between ${fwSemi}">
                 <span>• ${escapeHtml(rm.roomType)} #${escapeHtml(rm.roomNo || '-')} (Base: ₹${rm.lineBase.toFixed(2)}):</span>
                 <span>Incl: ₹${rm.lineIncl.toFixed(2)}</span>
               </div>
-              <div class="flex justify-between text-slate-500 pl-2">
-                <span>CGST (${rm.lineCgstPct}%): ₹${rm.lineCgstAmt.toFixed(2)} + SGST (${rm.lineSgstPct}%): ₹${rm.lineSgstAmt.toFixed(2)}</span>
-                <span class="font-semibold text-slate-600">Tax: ₹${(rm.lineCgstAmt + rm.lineSgstAmt).toFixed(2)}</span>
+              <div class="flex justify-between pl-2">
+                <span><span style="color:${bs.cgstColor};">CGST (${rm.lineCgstPct}%): ₹${rm.lineCgstAmt.toFixed(2)}</span> + <span style="color:${bs.sgstColor};">SGST (${rm.lineSgstPct}%): ₹${rm.lineSgstAmt.toFixed(2)}</span></span>
+                <span class="${fwSemi}">Tax: ₹${(rm.lineCgstAmt + rm.lineSgstAmt).toFixed(2)}</span>
               </div>
             </div>
           `).join('')
@@ -4181,23 +4332,23 @@
       const hasSrvGst = m.srvTax > 0;
       const serviceBreakdownHtml = (m.srvSub > 0 || m.srvTax > 0)
         ? `
-          <div class="mt-1.5 pt-1.5 space-y-0.5 border-t border-slate-200">
-            <p class="font-bold text-slate-700 underline">Extra Services ${hasSrvGst ? 'Tax Breakdown' : 'Summary (Without GST)'}</p>
-            <div class="flex justify-between text-slate-600">
+          <div class="mt-1 pt-1 space-y-0.5 border-t border-slate-200" style="color:${bs.servicesColor};">
+            <p class="${fw} underline">Extra Services ${hasSrvGst ? 'Tax Breakdown' : 'Summary (Without GST)'}</p>
+            <div class="flex justify-between">
               <span>Services Amount (Without GST):</span>
               <span>₹${m.srvSub.toFixed(2)}</span>
             </div>
             ${hasSrvGst ? `
-            <div class="flex justify-between text-slate-600">
+            <div class="flex justify-between" style="color:${bs.cgstColor};">
               <span>CGST (${m.srvCgstPct}%):</span>
               <span>₹${m.srvCgstAmt.toFixed(2)}</span>
             </div>
-            <div class="flex justify-between text-slate-600">
+            <div class="flex justify-between" style="color:${bs.sgstColor};">
               <span>SGST (${m.srvSgstPct}%):</span>
               <span>₹${m.srvSgstAmt.toFixed(2)}</span>
             </div>
             ` : ''}
-            <div class="flex justify-between font-bold text-slate-800 border-t border-slate-200 pt-0.5">
+            <div class="flex justify-between ${fw} border-t border-slate-200 pt-0.5">
               <span>Services Total (${hasSrvGst ? 'With GST' : 'Without GST'}):</span>
               <span>₹${m.srvWithTax.toFixed(2)}</span>
             </div>
@@ -4207,7 +4358,7 @@
 
       const discountRowHtml = m.discount > 0
         ? `
-          <div class="flex justify-between text-emerald-700 font-semibold">
+          <div class="flex justify-between text-emerald-700 ${fwSemi}">
             <span>Less: Special Discount (${m.discountPct}%):</span>
             <span>- ₹${m.discount.toFixed(2)}</span>
           </div>
@@ -4215,46 +4366,46 @@
         : '';
 
       const summarySectionHtml = isLastPage ? `
-        <div class="mt-2.5 pt-2 border-t border-slate-300 grid grid-cols-2 gap-3 text-[11px] leading-snug">
-          <div class="bg-slate-50 p-2 space-y-0.5 rounded border border-slate-200">
-            <p class="font-bold text-slate-700 underline">Room Tariff Tax Breakdown (Inclusive)</p>
+        <div class="mt-2 pt-1.5 border-t border-slate-300 grid grid-cols-2 gap-2.5 text-[10.5px] leading-tight">
+          <div class="bg-slate-50 p-1.5 space-y-0.5 rounded border border-slate-200">
+            <p class="${fw} underline" style="color:${bs.roomsColor};">Room Tariff Tax Breakdown (Inclusive)</p>
             ${perRoomTaxBreakdownHtml}
-            <div class="flex justify-between text-slate-600">
+            <div class="flex justify-between" style="color:${bs.roomsColor};">
               <span>Room Base Tariff (Excl. Tax):</span>
               <span>₹${m.baseExclTax.toFixed(2)}</span>
             </div>
-            <div class="flex justify-between text-slate-600">
+            <div class="flex justify-between" style="color:${bs.cgstColor};">
               <span>CGST (${m.cgstPct}%):</span>
               <span>₹${m.cgstAmt.toFixed(2)}</span>
             </div>
-            <div class="flex justify-between text-slate-600">
+            <div class="flex justify-between" style="color:${bs.sgstColor};">
               <span>SGST (${m.sgstPct}%):</span>
               <span>₹${m.sgstAmt.toFixed(2)}</span>
             </div>
-            <div class="flex justify-between font-bold text-slate-800 border-t border-slate-200 pt-0.5">
+            <div class="flex justify-between ${fw} border-t border-slate-200 pt-0.5" style="color:${bs.totalsColor};">
               <span>Total Room Tax:</span>
               <span>₹${m.totalRoomTax.toFixed(2)}</span>
             </div>
-            <div class="flex justify-between font-bold text-slate-900 border-t border-slate-200 pt-0.5">
+            <div class="flex justify-between ${fw} border-t border-slate-200 pt-0.5" style="color:${bs.roomsColor};">
               <span>Total Room Tariff (with taxes):</span>
               <span>₹${m.totalRoomIncl.toFixed(2)}</span>
             </div>
 
-            <div class="mt-1.5 pt-1.5 space-y-0.5 border-t border-slate-200">
-              <p class="font-bold text-slate-700 underline">Food Tax Breakdown</p>
-              <div class="flex justify-between text-slate-600">
+            <div class="mt-1 pt-1 space-y-0.5 border-t border-slate-200" style="color:${bs.foodColor};">
+              <p class="${fw} underline">Food Tax Breakdown</p>
+              <div class="flex justify-between">
                 <span>Food Amount (Without Tax):</span>
                 <span>₹${m.foodSub.toFixed(2)}</span>
               </div>
-              <div class="flex justify-between text-slate-600">
+              <div class="flex justify-between" style="color:${bs.cgstColor};">
                 <span>CGST (${m.foodCgstPct}%):</span>
                 <span>₹${m.foodCgstAmt.toFixed(2)}</span>
               </div>
-              <div class="flex justify-between text-slate-600">
+              <div class="flex justify-between" style="color:${bs.sgstColor};">
                 <span>SGST (${m.foodSgstPct}%):</span>
                 <span>₹${m.foodSgstAmt.toFixed(2)}</span>
               </div>
-              <div class="flex justify-between font-bold text-slate-800 border-t border-slate-200 pt-0.5">
+              <div class="flex justify-between ${fw} border-t border-slate-200 pt-0.5">
                 <span>Food Total (With GST):</span>
                 <span>₹${m.foodWithTax.toFixed(2)}</span>
               </div>
@@ -4263,41 +4414,41 @@
             ${serviceBreakdownHtml}
           </div>
 
-          <div class="space-y-1">
-            <div class="flex justify-between text-slate-700">
+          <div class="space-y-0.5">
+            <div class="flex justify-between" style="color:${bs.roomsColor};">
               <span>Total Room Charges (Incl. GST):</span>
-              <span class="font-semibold">₹${m.totalRoomIncl.toFixed(2)}</span>
+              <span class="${fwSemi}">₹${m.totalRoomIncl.toFixed(2)}</span>
             </div>
-            <div class="flex justify-between text-slate-700">
+            <div class="flex justify-between" style="color:${bs.foodColor};">
               <span>Food Without Tax:</span>
-              <span class="font-semibold">₹${m.foodSub.toFixed(2)}</span>
+              <span class="${fwSemi}">₹${m.foodSub.toFixed(2)}</span>
             </div>
-            <div class="flex justify-between text-slate-700">
-              <span>Food CGST (${m.foodCgstPct}%): ₹${m.foodCgstAmt.toFixed(2)} + SGST (${m.foodSgstPct}%): ₹${m.foodSgstAmt.toFixed(2)}:</span>
-              <span class="font-semibold">₹${m.foodTax.toFixed(2)}</span>
+            <div class="flex justify-between" style="color:${bs.foodColor};">
+              <span>Food <span style="color:${bs.cgstColor};">CGST (${m.foodCgstPct}%): ₹${m.foodCgstAmt.toFixed(2)}</span> + <span style="color:${bs.sgstColor};">SGST (${m.foodSgstPct}%): ₹${m.foodSgstAmt.toFixed(2)}</span>:</span>
+              <span class="${fwSemi}">₹${m.foodTax.toFixed(2)}</span>
             </div>
-            <div class="flex justify-between text-slate-800 font-semibold">
+            <div class="flex justify-between ${fwSemi}" style="color:${bs.foodColor};">
               <span>Food Total (With GST):</span>
               <span>₹${m.foodWithTax.toFixed(2)}</span>
             </div>
             ${(m.srvSub > 0 || m.srvTax > 0) ? `
-            <div class="flex justify-between text-slate-700">
+            <div class="flex justify-between" style="color:${bs.servicesColor};">
               <span>Extra Services (Without GST):</span>
-              <span class="font-semibold">₹${m.srvSub.toFixed(2)}</span>
+              <span class="${fwSemi}">₹${m.srvSub.toFixed(2)}</span>
             </div>
             ${hasSrvGst ? `
-            <div class="flex justify-between text-slate-700">
-              <span>Services CGST (${m.srvCgstPct}%): ₹${m.srvCgstAmt.toFixed(2)} + SGST (${m.srvSgstPct}%): ₹${m.srvSgstAmt.toFixed(2)}:</span>
-              <span class="font-semibold">₹${m.srvTax.toFixed(2)}</span>
+            <div class="flex justify-between" style="color:${bs.servicesColor};">
+              <span>Services <span style="color:${bs.cgstColor};">CGST (${m.srvCgstPct}%): ₹${m.srvCgstAmt.toFixed(2)}</span> + <span style="color:${bs.sgstColor};">SGST (${m.srvSgstPct}%): ₹${m.srvSgstAmt.toFixed(2)}</span>:</span>
+              <span class="${fwSemi}">₹${m.srvTax.toFixed(2)}</span>
             </div>
             ` : ''}
-            <div class="flex justify-between text-slate-800 font-semibold">
+            <div class="flex justify-between ${fwSemi}" style="color:${bs.servicesColor};">
               <span>Extra Services Total (${hasSrvGst ? 'With GST' : 'Without GST'}):</span>
               <span>₹${m.srvWithTax.toFixed(2)}</span>
             </div>
             ` : ''}
             ${discountRowHtml}
-            <div class="flex justify-between text-slate-900 font-bold border-t border-slate-300 pt-1">
+            <div class="flex justify-between ${fw} border-t border-slate-300 pt-0.5" style="color:${bs.totalsColor};">
               <span>Grand Total (Room + Food${(m.srvSub > 0 || m.srvTax > 0) ? ' + Services' : ''}):</span>
               <span>₹${m.netBillAfterDiscount.toFixed(2)}</span>
             </div>
@@ -4307,27 +4458,27 @@
               <span>${m.roundOff > 0 ? `+ ₹${m.roundOff.toFixed(2)}` : `- ₹${Math.abs(m.roundOff).toFixed(2)}`}</span>
             </div>
             ` : ''}
-            <div class="flex justify-between text-blue-700 font-semibold">
+            <div class="flex justify-between text-blue-700 ${fwSemi}">
               <span>Less: Advance Paid:</span>
               <span>- ₹${m.advance.toFixed(2)}</span>
             </div>
             ${m.refundDue > 0 ? `
-            <div class="flex justify-between text-purple-800 font-bold bg-purple-50 px-2 py-1 rounded border border-purple-200">
+            <div class="flex justify-between text-purple-800 ${fw} bg-purple-50 px-2 py-0.5 rounded border border-purple-200">
               <span>Excess Advance / Refund Due to Guest:</span>
               <span>₹${m.refundDue.toFixed(2)}</span>
             </div>
             ` : ''}
-            <div class="flex justify-between text-xs px-2 py-1.5 font-bold text-slate-900 bg-amber-100 rounded border border-amber-300">
+            <div class="flex justify-between text-xs px-2 py-1 ${fw} bg-amber-100 rounded border border-amber-300" style="color:${bs.totalsColor};">
               <span>Total Payable Amount:</span>
               <span>₹${m.netPayable.toFixed(2)}</span>
             </div>
-            <div class="bg-slate-50 border border-slate-200 rounded px-2 py-1 text-[10.5px] text-slate-700">
-              <span class="font-semibold text-slate-600">Total Payable Amount: </span>
-              <span class="font-bold text-slate-900">${escapeHtml(numberToIndianWords(m.netPayable))}</span>
+            <div class="bg-slate-50 border border-slate-200 rounded px-2 py-0.5 text-[10px] text-slate-700">
+              <span class="${fwSemi} text-slate-600">Total Payable Amount: </span>
+              <span class="${fw}" style="color:${bs.totalsColor};">${escapeHtml(numberToIndianWords(m.netPayable))}</span>
             </div>
             ${m.advance > 0 ? `
-            <div class="bg-blue-50/80 border border-blue-200 rounded px-2 py-1 text-[10px] text-blue-950 space-y-0.5">
-              <div class="flex justify-between font-bold text-blue-900">
+            <div class="bg-blue-50/80 border border-blue-200 rounded px-2 py-0.5 text-[9.5px] text-blue-950 space-y-0.5">
+              <div class="flex justify-between ${fw} text-blue-900">
                 <span>Advance Settlement Summary:</span>
                 <span>${m.isAdvanceFullySettled ? 'SETTLED IN FULL' : 'PARTIALLY ADJUSTED'}</span>
               </div>
@@ -4335,8 +4486,8 @@
                 <span>Advance Received: ₹${m.advance.toFixed(2)}</span>
                 <span>Adjusted: ₹${m.advanceAdjusted.toFixed(2)}</span>
               </div>
-              ${m.advanceSettlementMode ? `<div><strong>Payment Mode / Ref:</strong> ${escapeHtml(m.advanceSettlementMode)}</div>` : ''}
-              ${m.advanceSettlementNote ? `<div><strong>Settlement Note:</strong> ${escapeHtml(m.advanceSettlementNote)}</div>` : (m.excessAdvanceRaw > 0 && m.roundOff !== 0 ? `<div><strong>Note:</strong> Excess advance of ₹${m.excessAdvanceRaw.toFixed(2)} adjusted via round-off; balance settled.</div>` : '')}
+              ${m.advanceSettlementMode ? `<div><span class="${fw}">Payment Mode / Ref:</span> ${escapeHtml(m.advanceSettlementMode)}</div>` : ''}
+              ${m.advanceSettlementNote ? `<div><span class="${fw}">Settlement Note:</span> ${escapeHtml(m.advanceSettlementNote)}</div>` : (m.excessAdvanceRaw > 0 && m.roundOff !== 0 ? `<div><span class="${fw}">Note:</span> Excess advance of ₹${m.excessAdvanceRaw.toFixed(2)} adjusted via round-off; balance settled.</div>` : '')}
             </div>
             ` : ''}
           </div>
@@ -4348,51 +4499,51 @@
       const footerEoe = settings.footerEoe ?? 'E & O E';
 
       return `
-        <div class="hms-page-sheet p-5 ${pageNum > 1 ? 'border-t-2 border-dashed border-slate-300' : ''}">
+        <div class="hms-page-sheet p-4 ${bodyFontClass} ${pageNum > 1 ? 'border-t-2 border-dashed border-slate-300' : ''}">
           <div>
-            <div class="flex items-start justify-between border-b-2 border-slate-800 pb-3 gap-4">
+            <div class="flex items-start justify-between border-b-2 border-slate-800 pb-2 gap-3">
               <div class="flex flex-col items-start">
                 ${logoHtml}
                 <div>
-                  <h1 class="text-2xl font-bold text-slate-900 tracking-wide ${fontClass}">${escapeHtml(settings.name)}</h1>
+                  <h1 class="text-xl ${fw} text-slate-900 tracking-wide ${headerFontClass}">${escapeHtml(settings.name)}</h1>
                   ${taglineHtml}
-                  <p class="text-xs text-slate-600 mt-0.5">${escapeHtml(settings.address)}</p>
+                  <p class="text-[11px] text-slate-600 mt-0.5 ${fwMed}">${escapeHtml(settings.address)}</p>
                   ${gstHtml}
                 </div>
               </div>
               <div class="text-right shrink-0">
-                <span style="display:inline-block;background-color:#0f172a;color:#ffffff;font-size:11px;padding:4px 10px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;border-radius:4px;line-height:1.2;">Tax Invoice</span>
-                <p class="text-sm mt-1.5 font-bold text-slate-800">Invoice No: <span class="text-amber-700">${escapeHtml(d.invoiceNo || '-')}</span></p>
-                <p class="text-xs text-slate-600">Date: <span>${escapeHtml(formatDateDMY(d.invoiceDate))}</span></p>
+                <span style="display:inline-block;background-color:#0f172a;color:#ffffff;font-size:10px;padding:3px 9px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;border-radius:4px;line-height:1.2;">Tax Invoice</span>
+                <p class="text-xs mt-1 ${fw} text-slate-800">Invoice No: <span class="text-amber-700">${escapeHtml(d.invoiceNo || '-')}</span></p>
+                <p class="text-[11px] text-slate-600 ${fwMed}">Date: <span>${escapeHtml(formatDateDMY(d.invoiceDate))}</span></p>
               </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-4 py-2.5 text-xs border-b border-slate-200">
+            <div class="grid grid-cols-2 gap-3 py-1.5 text-[11px] border-b border-slate-200">
               <div class="space-y-0.5">
-                <p class="text-[9px] font-bold uppercase tracking-wider text-slate-400">Billed To (Guest Details)</p>
-                <p class="font-bold text-sm text-slate-900">${escapeHtml(d.customerName || 'Guest Name')}</p>
-                <p class="text-slate-600">${escapeHtml(d.address || '-')}</p>
-                <p class="text-slate-600">Mobile: <span class="font-medium text-slate-800">${escapeHtml(d.mobileNo || '-')}</span></p>
-                <p class="text-slate-600">ID: <span class="font-medium text-slate-800">${escapeHtml(d.idNo ? `${d.idProof} (${d.idNo})` : d.idProof)}</span></p>
-                ${(d.panNo && d.panNo.trim()) ? `<p class="text-slate-600">PAN Card No: <span class="font-semibold text-slate-800">${escapeHtml(d.panNo.trim())}</span></p>` : ''}
+                <p class="text-[9px] ${fw} uppercase tracking-wider text-slate-400">Billed To (Guest Details)</p>
+                <p class="${fw} text-xs text-slate-900">${escapeHtml(d.customerName || 'Guest Name')}</p>
+                <p class="text-slate-600 ${fwMed}">${escapeHtml(d.address || '-')}</p>
+                <p class="text-slate-600 ${fwMed}">Mobile: <span class="${fwSemi} text-slate-800">${escapeHtml(d.mobileNo || '-')}</span></p>
+                <p class="text-slate-600 ${fwMed}">ID: <span class="${fwSemi} text-slate-800">${escapeHtml(d.idNo ? `${d.idProof} (${d.idNo})` : d.idProof)}</span></p>
+                ${(d.panNo && d.panNo.trim()) ? `<p class="text-slate-600 ${fwMed}">PAN Card No: <span class="${fwSemi} text-slate-800">${escapeHtml(d.panNo.trim())}</span></p>` : ''}
               </div>
               <div class="space-y-0.5 text-right">
-                <p class="text-[9px] font-bold uppercase tracking-wider text-slate-400">Stay Summary</p>
-                <p class="text-slate-600">Rooms: <strong class="text-slate-800">${escapeHtml(roomSummaryStr)}</strong></p>
-                <p class="text-slate-600">Check-In: <span class="font-medium text-slate-800">${escapeHtml(formatDateDMY(d.checkIn))}</span></p>
-                <p class="text-slate-600">Check-Out: <span class="font-medium text-slate-800">${escapeHtml(d.checkOut ? formatDateDMY(d.checkOut) : 'Active Stay')}</span></p>
-                <p class="text-slate-600">Total Stay: <strong class="text-slate-800">${m.nights} Night(s)</strong></p>
+                <p class="text-[9px] ${fw} uppercase tracking-wider text-slate-400">Stay Summary</p>
+                <p class="text-slate-600 ${fwMed}">Rooms: <span class="${fw} text-slate-800">${escapeHtml(roomSummaryStr)}</span></p>
+                <p class="text-slate-600 ${fwMed}">Check-In: <span class="${fwSemi} text-slate-800">${escapeHtml(formatDateDMY(d.checkIn))}</span></p>
+                <p class="text-slate-600 ${fwMed}">Check-Out: <span class="${fwSemi} text-slate-800">${escapeHtml(d.checkOut ? formatDateDMY(d.checkOut) : 'Active Stay')}</span></p>
+                <p class="text-slate-600 ${fwMed}">Total Stay: <span class="${fw} text-slate-800">${m.nights} Night(s)</span></p>
               </div>
             </div>
 
-            <div class="mt-3">
-              <table class="w-full text-xs border-collapse">
+            <div class="mt-2">
+              <table class="w-full text-[11px] border-collapse">
                 <thead>
                   <tr class="bg-slate-100 border-y border-slate-300 text-slate-700">
-                    <th class="py-1.5 px-2.5 text-left font-bold">Description / Particulars</th>
-                    <th class="py-1.5 px-2.5 text-center font-bold">Qty / Nights</th>
-                    <th class="py-1.5 px-2.5 text-right font-bold">Rate (₹)</th>
-                    <th class="py-1.5 px-2.5 text-right font-bold">Amount (₹)</th>
+                    <th class="py-1 px-2.5 text-left ${fw}">Description / Particulars</th>
+                    <th class="py-1 px-2.5 text-center ${fw}">Qty / Nights</th>
+                    <th class="py-1 px-2.5 text-right ${fw}">Rate (₹)</th>
+                    <th class="py-1 px-2.5 text-right ${fw}">Amount (₹)</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-200">
@@ -4406,19 +4557,19 @@
             ${summarySectionHtml}
           </div>
 
-          <div class="mt-4 pt-2.5 text-[11px] border-t border-slate-200 grid grid-cols-3 items-end gap-2 text-slate-600">
+          <div class="mt-2.5 pt-2 text-[10px] border-t border-slate-200 grid grid-cols-3 items-end gap-2 text-slate-600">
             <div>
-              <p class="font-semibold text-slate-700">${escapeHtml(footerGreeting)}</p>
-              ${isLastPage ? `<p class="whitespace-pre-line text-slate-500">${escapeHtml(footerTerms)}</p>` : ''}
+              <p class="${fwSemi} text-slate-700">${escapeHtml(footerGreeting)}</p>
+              ${isLastPage ? `<p class="whitespace-pre-line text-slate-500 ${fwMed}">${escapeHtml(footerTerms)}</p>` : ''}
             </div>
             <div class="text-center">
-              ${isLastPage ? `<p class="font-bold text-slate-700">${escapeHtml(footerEoe)}</p>` : ''}
+              ${isLastPage ? `<p class="${fw} text-slate-700">${escapeHtml(footerEoe)}</p>` : ''}
               <p class="hms-page-number">Page ${pageNum} of ${totalPages}</p>
             </div>
             <div class="text-right">
               ${isLastPage ? `
-                <div class="h-7"></div>
-                <p class="inline-block font-semibold text-slate-800 border-t border-slate-400 pt-1 px-3">Authorized Signatory</p>
+                <div class="h-6"></div>
+                <p class="inline-block ${fwSemi} text-slate-800 border-t border-slate-400 pt-1 px-3">Authorized Signatory</p>
               ` : ''}
             </div>
           </div>
@@ -4431,13 +4582,14 @@
       if (!printArea) return [];
       const d = getFormData();
       const m = calculateMetrics(d);
-      const allRows = buildInvoiceParticularRows(d, m);
+      const bs = getBillStyle();
+      const allRows = buildInvoiceParticularRows(d, m, bs);
 
-      // Weight-based A4 capacity calibrated so single-page bills (like Mr. Ankur's 1 room + 7 food + 1 service) fit cleanly on 1 A4 page,
-      // while larger multi-room/multi-item bills split cleanly with Carried Forward continuity and full last-page summary without blank pages
-      const regularPageWeightCap = 24;
-      const summaryExtraWeight = Math.max(0, m.rooms.length - 1) * 1.35 + ((m.srvSub > 0 || m.srvTax > 0) ? 2.0 : 0) + (m.advance > 0 ? 1.5 : 0);
-      const lastPageWeightCap = Math.max(5, Math.round((14.5 - summaryExtraWeight) * 2) / 2);
+      // Continuous A4 pagination: fill pages cleanly without leaving half of page 2 blank,
+      // and reserve realistic summary space on the final page so multi-item invoices land cleanly on 2-3 pages instead of spilling onto page 4
+      const regularPageWeightCap = 34;
+      const summaryExtraWeight = Math.max(0, m.rooms.length - 1) * 1.15 + ((m.srvSub > 0 || m.srvTax > 0) ? 1.5 : 0) + (m.advance > 0 ? 1.0 : 0);
+      const lastPageWeightCap = Math.max(10, Math.round((21.5 - summaryExtraWeight) * 2) / 2);
 
       const chunks = [];
       if (allRows.length === 0) {
@@ -4451,11 +4603,6 @@
           if (remWeight <= lastPageWeightCap) {
             chunks.push(allRows.slice(cursor));
             cursor = allRows.length;
-          } else if (remWeight <= regularPageWeightCap) {
-            const leaveCount = Math.min(3, Math.max(1, allRows.length - cursor - 1));
-            const takeEnd = allRows.length - leaveCount;
-            chunks.push(allRows.slice(cursor, takeEnd));
-            cursor = takeEnd;
           } else {
             let accWeight = 0;
             let endIdx = cursor;
@@ -4464,6 +4611,13 @@
               endIdx++;
             }
             if (endIdx === cursor) endIdx = cursor + 1;
+            const remainingAfterChunk = allRows.length - endIdx;
+            let remAfterWeight = 0;
+            for (let j = endIdx; j < allRows.length; j++) remAfterWeight += (allRows[j].weight || 1);
+            // If remaining rows fit comfortably with summary on the next page, don't shave off extra rows into a sparse intermediate page
+            if (remainingAfterChunk > 0 && remAfterWeight <= lastPageWeightCap && accWeight + remAfterWeight <= regularPageWeightCap + 4) {
+              // Keep balanced split
+            }
             chunks.push(allRows.slice(cursor, endIdx));
             cursor = endIdx;
           }
@@ -4480,7 +4634,7 @@
         const chunkSum = chunk.reduce((acc, item) => acc + (parseFloat(item.amount) || 0), 0);
         runningTotal += chunkSum;
         const isLastPage = pageNum === totalPages;
-        pagesHtml.push(buildInvoicePageMarkup(d, m, chunk, pageNum, totalPages, carriedForwardAmt, runningTotal, isLastPage));
+        pagesHtml.push(buildInvoicePageMarkup(d, m, chunk, pageNum, totalPages, carriedForwardAmt, runningTotal, isLastPage, bs));
       });
 
       printArea.innerHTML = pagesHtml.join('');
