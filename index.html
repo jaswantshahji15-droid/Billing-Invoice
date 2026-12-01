@@ -552,7 +552,15 @@
                 👁️ Live Print Preview: <span id="live-preview-state-label">OFF</span>
               </button>
             </div>
-            <div class="flex items-center gap-1.5">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" id="btn-style-undo" onclick="undoBillStyle()" disabled
+                class="px-2 py-1 rounded-md border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 font-bold text-[10px] disabled:opacity-40 disabled:cursor-not-allowed" title="Undo Style Change (Ctrl+Z)">
+                ↶ Undo
+              </button>
+              <button type="button" id="btn-style-redo" onclick="redoBillStyle()" disabled
+                class="px-2 py-1 rounded-md border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 font-bold text-[10px] disabled:opacity-40 disabled:cursor-not-allowed" title="Redo Style Change (Ctrl+Y)">
+                ↷ Redo
+              </button>
               <button type="button" onclick="resetBillStyleDefaults()"
                 class="px-2 py-1 rounded-md border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-bold text-[10px]">
                 ↺ Reset All Styles &amp; Setup
@@ -572,7 +580,11 @@
                 <label for="styleTargetSelect" class="font-bold text-slate-700">Target:</label>
                 <select id="styleTargetSelect" onchange="onStyleTargetSelectChange()" class="rounded-md border border-slate-300 bg-amber-50/50 px-2 py-1 text-xs font-bold text-slate-900">
                   <option value="all">Poora Bill (Whole Invoice)</option>
-                  <option value="header">Header / Villa Name</option>
+                  <option value="header">Header (Poora Header Box)</option>
+                  <option value="villaName">Villa Name (GULNAAR VILLA)</option>
+                  <option value="villaTagline">Villa Tagline</option>
+                  <option value="villaAddress">Villa Address</option>
+                  <option value="villaGst">GSTIN No.</option>
                   <option value="guest">Guest Details (Billed To &amp; Stay)</option>
                   <option value="tableHeader">Table Headers</option>
                   <option value="rooms">Room Rows &amp; Breakdown</option>
@@ -4324,6 +4336,10 @@
     const DEFAULT_ELEMENT_STYLES = {
       all: { fontClass: 'font-modern-inter', fontSizePt: 0, bold: true, italic: false, underline: false, align: '', color: '', bgColor: '' },
       header: { fontClass: 'inherit', fontSizePt: 0, bold: null, italic: false, underline: false, align: '', color: '', bgColor: '' },
+      villaName: { fontClass: 'inherit', fontSizePt: 0, bold: null, italic: false, underline: false, align: '', color: '', bgColor: '' },
+      villaTagline: { fontClass: 'inherit', fontSizePt: 0, bold: null, italic: false, underline: false, align: '', color: '', bgColor: '' },
+      villaAddress: { fontClass: 'inherit', fontSizePt: 0, bold: null, italic: false, underline: false, align: '', color: '', bgColor: '' },
+      villaGst: { fontClass: 'inherit', fontSizePt: 0, bold: null, italic: false, underline: false, align: '', color: '', bgColor: '' },
       guest: { fontClass: 'inherit', fontSizePt: 0, bold: null, italic: false, underline: false, align: '', color: '#334155', bgColor: '' },
       tableHeader: { fontClass: 'inherit', fontSizePt: 0, bold: null, italic: false, underline: false, align: '', color: '#334155', bgColor: '#f1f5f9' },
       rooms: { fontClass: 'inherit', fontSizePt: 0, bold: null, italic: false, underline: false, align: '', color: '#0f172a', bgColor: '' },
@@ -4417,9 +4433,67 @@
       return base;
     }
 
-    function saveBillStyleState(state) {
-      localStorage.setItem(STORAGE_KEY_BILL_STYLE, JSON.stringify(state));
+    let styleUndoStack = [];
+    let styleRedoStack = [];
+    let lastCommittedStyleJson = null;
+    let lastColorPushTime = 0;
+
+    function updateUndoRedoButtons() {
+      const undoBtn = document.getElementById('btn-style-undo');
+      const redoBtn = document.getElementById('btn-style-redo');
+      if (undoBtn) undoBtn.disabled = styleUndoStack.length === 0;
+      if (redoBtn) redoBtn.disabled = styleRedoStack.length === 0;
+    }
+
+    function saveBillStyleState(state, opts = {}) {
+      if (lastCommittedStyleJson === null) {
+        lastCommittedStyleJson = localStorage.getItem(STORAGE_KEY_BILL_STYLE) || JSON.stringify(cloneDefaultStudioState());
+      }
+      const nextJson = JSON.stringify(state);
+      if (!opts.skipHistory && nextJson !== lastCommittedStyleJson) {
+        if (opts.debounceColor) {
+          const now = Date.now();
+          if (now - lastColorPushTime > 450 || styleUndoStack.length === 0) {
+            styleUndoStack.push(lastCommittedStyleJson);
+            if (styleUndoStack.length > 50) styleUndoStack.shift();
+            lastColorPushTime = now;
+          }
+        } else {
+          styleUndoStack.push(lastCommittedStyleJson);
+          if (styleUndoStack.length > 50) styleUndoStack.shift();
+        }
+        styleRedoStack = [];
+      }
+      lastCommittedStyleJson = nextJson;
+      localStorage.setItem(STORAGE_KEY_BILL_STYLE, nextJson);
       applyDynamicPageSetupCSS(state.pageSetup);
+      updateUndoRedoButtons();
+    }
+
+    function undoBillStyle() {
+      if (styleUndoStack.length === 0) return;
+      const currentJson = localStorage.getItem(STORAGE_KEY_BILL_STYLE) || JSON.stringify(getBillStyle());
+      styleRedoStack.push(currentJson);
+      const prevJson = styleUndoStack.pop();
+      lastCommittedStyleJson = prevJson;
+      localStorage.setItem(STORAGE_KEY_BILL_STYLE, prevJson);
+      const restored = getBillStyle();
+      syncBillStyleControlsFromState(restored);
+      updateLivePreview();
+      updateUndoRedoButtons();
+    }
+
+    function redoBillStyle() {
+      if (styleRedoStack.length === 0) return;
+      const currentJson = localStorage.getItem(STORAGE_KEY_BILL_STYLE) || JSON.stringify(getBillStyle());
+      styleUndoStack.push(currentJson);
+      const nextJson = styleRedoStack.pop();
+      lastCommittedStyleJson = nextJson;
+      localStorage.setItem(STORAGE_KEY_BILL_STYLE, nextJson);
+      const restored = getBillStyle();
+      syncBillStyleControlsFromState(restored);
+      updateLivePreview();
+      updateUndoRedoButtons();
     }
 
     function getPaperDimensionsMm(pageSetup) {
@@ -4555,12 +4629,13 @@
       if (scaleLbl) scaleLbl.textContent = `${ps.scalePct || 100}%`;
 
       applyDynamicPageSetupCSS(ps);
+      updateUndoRedoButtons();
     }
 
     function onStyleTargetSelectChange() {
       const st = getBillStyle();
       st.selectedTarget = document.getElementById('styleTargetSelect')?.value || 'all';
-      saveBillStyleState(st);
+      saveBillStyleState(st, { skipHistory: true });
       syncBillStyleControlsFromState(st);
     }
 
@@ -4620,7 +4695,7 @@
       const st = getBillStyle();
       const t = st.selectedTarget || 'all';
       st.elements[t][field] = val;
-      saveBillStyleState(st);
+      saveBillStyleState(st, { debounceColor: true });
       updateLivePreview();
     }
 
@@ -4802,6 +4877,10 @@
 
       const allCss = buildInlineElementStyle(bs, 'all');
       const headerCss = buildInlineElementStyle(bs, 'header');
+      const villaNameCss = [headerCss, buildInlineElementStyle(bs, 'villaName')].filter(Boolean).join(';');
+      const villaTaglineCss = [headerCss, buildInlineElementStyle(bs, 'villaTagline')].filter(Boolean).join(';');
+      const villaAddressCss = [headerCss, buildInlineElementStyle(bs, 'villaAddress')].filter(Boolean).join(';');
+      const villaGstCss = [headerCss, buildInlineElementStyle(bs, 'villaGst')].filter(Boolean).join(';');
       const guestCss = buildInlineElementStyle(bs, 'guest');
       const thCss = buildInlineElementStyle(bs, 'tableHeader');
       const roomCss = buildInlineElementStyle(bs, 'rooms');
@@ -4829,10 +4908,10 @@
         ? `<img src="${settings.logo}" alt="Logo" class="w-12 h-12 object-contain mb-1 shrink-0" />`
         : '';
       const taglineHtml = settings.tagline
-        ? `<p class="text-xs text-amber-800 italic ${fwSemi} mt-0.5" style="${headerCss}">${escapeHtml(settings.tagline)}</p>`
+        ? `<p class="text-xs text-amber-800 italic ${fwSemi} mt-0.5" style="${villaTaglineCss}">${escapeHtml(settings.tagline)}</p>`
         : '';
       const gstHtml = settings.gst
-        ? `<p class="text-xs ${fw} text-slate-700 mt-0.5" style="${headerCss}">GSTIN: ${escapeHtml(settings.gst)}</p>`
+        ? `<p class="text-xs ${fw} text-slate-700 mt-0.5" style="${villaGstCss}">GSTIN: ${escapeHtml(settings.gst)}</p>`
         : '';
 
       const carryRowHtml = carriedForwardAmt > 0
@@ -5041,9 +5120,9 @@
               <div class="flex flex-col items-start">
                 ${logoHtml}
                 <div>
-                  <h1 class="text-xl ${fw} text-slate-900 tracking-wide ${headerFontClass}" style="${headerCss}">${escapeHtml(settings.name)}</h1>
+                  <h1 class="text-xl ${fw} text-slate-900 tracking-wide ${headerFontClass}" style="${villaNameCss}">${escapeHtml(settings.name)}</h1>
                   ${taglineHtml}
-                  <p class="text-[11px] text-slate-600 mt-0.5 ${fwMed}" style="${headerCss}">${escapeHtml(settings.address)}</p>
+                  <p class="text-[11px] text-slate-600 mt-0.5 ${fwMed}" style="${villaAddressCss}">${escapeHtml(settings.address)}</p>
                   ${gstHtml}
                 </div>
               </div>
