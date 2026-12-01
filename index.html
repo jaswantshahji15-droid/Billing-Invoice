@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Gulnaar Villa Billing" />
+  <meta name="apple-mobile-web-app-title" content="Gulnaar Billing" />
   <link id="pwa-manifest-link" rel="manifest" />
   <link id="pwa-apple-icon" rel="apple-touch-icon" />
   <title>Gulnaar Villa Billing Software</title>
@@ -54,6 +54,9 @@
       border: 1px solid #94a3b8 !important;
       border-radius: 2px;
       margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
 
     .hms-invoice-table {
@@ -1617,6 +1620,7 @@
       renderRecordsTable();
       renderRoomExplorerBar();
       renderRoomBookingsTable();
+      syncLivePrintPreviewUI();
       applySettingsToUI();
 
       if (btnEl) {
@@ -4341,7 +4345,24 @@
       scalePct: 100
     };
 
-    let isLivePrintPreviewActive = false;
+    let isLivePrintPreviewActive = true;
+
+    function syncLivePrintPreviewUI() {
+      const printArea = document.getElementById('print-area');
+      const btn = document.getElementById('btn-live-print-preview');
+      const lbl = document.getElementById('live-preview-state-label');
+      if (printArea) {
+        printArea.classList.toggle('live-print-preview-mode', isLivePrintPreviewActive);
+      }
+      if (btn) {
+        btn.className = isLivePrintPreviewActive
+          ? 'px-2.5 py-1 rounded-md border font-bold text-[11px] transition bg-indigo-600 text-white border-indigo-700 shadow-sm'
+          : 'px-2.5 py-1 rounded-md border font-bold text-[11px] transition bg-white hover:bg-indigo-50 text-indigo-800 border-indigo-300';
+      }
+      if (lbl) {
+        lbl.textContent = isLivePrintPreviewActive ? 'ON (Sheet View)' : 'OFF';
+      }
+    }
     let isStyleStudioCollapsed = false;
 
     function cloneDefaultStudioState() {
@@ -5101,40 +5122,105 @@
       const allRows = buildInvoiceParticularRows(d, m, bs);
 
       const ps = bs.pageSetup || DEFAULT_PAGE_SETUP;
+      const dims = getPaperDimensionsMm(ps);
       const scaleFactor = (ps.scalePct || 100) / 100;
-      const orientFactor = ps.orientation === 'landscape' ? 0.68 : 1.0;
-      const verticalMarginMm = (ps.marginTop || 8) + (ps.marginBottom || 8);
-      const marginFactor = Math.max(0.75, (297 - verticalMarginMm) / 281);
-      const effectiveCapacityFactor = (orientFactor * marginFactor) / Math.max(0.7, scaleFactor);
+      const innerScaleStyle = scaleFactor !== 1 ? `zoom:${scaleFactor};` : '';
+      const padStyle = `padding:${ps.marginTop}mm ${ps.marginRight}mm ${ps.marginBottom}mm ${ps.marginLeft}mm;`;
+      const allCss = buildInlineElementStyle(bs, 'all');
+      const bodyFontClass = bs.fontClass || 'font-modern-inter';
 
-      // Continuous multi-page pagination (supports 1 to 5+ pages cleanly with repeated table headers and zero half-blank pages)
-      const regularPageWeightCap = Math.max(16, Math.round(34 * effectiveCapacityFactor * 2) / 2);
-      const summaryExtraWeight = Math.max(0, m.rooms.length - 1) * 1.15 + ((m.srvSub > 0 || m.srvTax > 0) ? 1.5 : 0) + (m.advance > 0 ? 1.0 : 0);
-      const lastPageWeightCap = Math.max(10, Math.round((21.5 * effectiveCapacityFactor - summaryExtraWeight) * 2) / 2);
-
-      const chunks = [];
+      // Measure real rendered heights off-screen at exact paper width so Live Preview, Print & PDF paginate identically
+      let chunks = [];
       if (allRows.length === 0) {
         chunks.push([]);
       } else {
-        let cursor = 0;
-        while (cursor < allRows.length) {
-          let remWeight = 0;
-          for (let i = cursor; i < allRows.length; i++) remWeight += (allRows[i].weight || 1);
+        const measureHost = document.createElement('div');
+        measureHost.style.position = 'fixed';
+        measureHost.style.left = '-99999px';
+        measureHost.style.top = '0';
+        measureHost.style.width = `${dims.widthMm}mm`;
+        measureHost.style.visibility = 'hidden';
+        measureHost.style.pointerEvents = 'none';
+        measureHost.style.background = '#ffffff';
+        document.body.appendChild(measureHost);
 
-          if (remWeight <= lastPageWeightCap) {
-            chunks.push(allRows.slice(cursor));
-            cursor = allRows.length;
-          } else {
-            let accWeight = 0;
-            let endIdx = cursor;
-            while (endIdx < allRows.length && accWeight + (allRows[endIdx].weight || 1) <= regularPageWeightCap) {
-              accWeight += (allRows[endIdx].weight || 1);
-              endIdx++;
+        try {
+          const pxPerMm = (measureHost.offsetWidth || (dims.widthMm * 3.7795275591)) / dims.widthMm;
+          const pageMaxHeightPx = Math.floor(dims.heightMm * pxPerMm) - 10;
+
+          // Measure sample chrome heights (1-page, regular multi-page, and final multi-page with summary)
+          measureHost.innerHTML =
+            buildInvoicePageMarkup(d, m, [], 1, 1, 0, 0, true, bs) +
+            buildInvoicePageMarkup(d, m, [], 1, 2, 0, 0, false, bs) +
+            buildInvoicePageMarkup(d, m, [], 2, 2, 100, 100, true, bs);
+
+          const sampleSheets = measureHost.querySelectorAll('.hms-page-sheet');
+          sampleSheets.forEach(s => {
+            s.style.width = `${dims.widthMm}mm`;
+            s.style.maxWidth = `${dims.widthMm}mm`;
+            s.style.minHeight = '0px';
+            s.style.height = 'auto';
+          });
+
+          const singleChromeH = sampleSheets[0] ? sampleSheets[0].scrollHeight : 420;
+          const regularChromeH = sampleSheets[1] ? sampleSheets[1].scrollHeight : 280;
+          const lastChromeH = sampleSheets[2] ? sampleSheets[2].scrollHeight : 450;
+
+          const availableSinglePx = Math.max(80, pageMaxHeightPx - singleChromeH);
+          const availableRegularPx = Math.max(120, pageMaxHeightPx - regularChromeH);
+          const availableLastPx = Math.max(60, pageMaxHeightPx - lastChromeH);
+
+          // Measure each row height inside an identical table wrapper
+          const rowsHtml = allRows.map(r => r.html).join('');
+          measureHost.innerHTML = `
+            <div class="${bodyFontClass}" style="width:${dims.widthMm}mm;box-sizing:border-box;${padStyle}${allCss}">
+              <div style="${innerScaleStyle}">
+                <table class="hms-invoice-table w-full text-[11px] border-collapse">
+                  <tbody class="divide-y divide-slate-200">${rowsHtml}</tbody>
+                </table>
+              </div>
+            </div>
+          `;
+          const trEls = measureHost.querySelectorAll('tbody > tr');
+          const rowHeights = Array.from(trEls).map(tr => {
+            const h = tr.getBoundingClientRect().height || tr.offsetHeight || 22;
+            return h * (scaleFactor !== 1 ? scaleFactor : 1);
+          });
+
+          let cursor = 0;
+          while (cursor < allRows.length) {
+            let remHeight = 0;
+            for (let i = cursor; i < rowHeights.length; i++) remHeight += rowHeights[i];
+
+            const targetLastCap = cursor === 0 ? availableSinglePx : availableLastPx;
+            if (remHeight <= targetLastCap) {
+              chunks.push(allRows.slice(cursor));
+              cursor = allRows.length;
+            } else {
+              let acc = 0;
+              let endIdx = cursor;
+              while (endIdx < allRows.length && acc + rowHeights[endIdx] <= availableRegularPx) {
+                acc += rowHeights[endIdx];
+                endIdx++;
+              }
+              if (endIdx === cursor) endIdx = cursor + 1;
+              chunks.push(allRows.slice(cursor, endIdx));
+              cursor = endIdx;
+
+              // If regular page consumed all remaining rows, move trailing row(s) to a new final page so Summary never overflows
+              if (cursor === allRows.length) {
+                const lastChunk = chunks[chunks.length - 1];
+                if (lastChunk.length > 1) {
+                  const moved = [lastChunk.pop()];
+                  chunks.push(moved);
+                } else {
+                  chunks.push([]);
+                }
+              }
             }
-            if (endIdx === cursor) endIdx = cursor + 1;
-            chunks.push(allRows.slice(cursor, endIdx));
-            cursor = endIdx;
           }
+        } finally {
+          measureHost.remove();
         }
       }
 
@@ -6210,10 +6296,10 @@
       const pad = Math.round(size * 0.14);
       ctx.fillRect(pad, pad, size - pad * 2, size - pad * 2);
       ctx.fillStyle = '#0f172a';
-      ctx.font = `bold ${Math.round(size * 0.30)}px sans-serif`;
+      ctx.font = `bold ${Math.round(size * 0.21)}px sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('HMS', size / 2, size / 2 + Math.round(size * 0.02));
+      ctx.fillText('Gulnaar', size / 2, size / 2 + Math.round(size * 0.02));
       return canvas.toDataURL('image/png');
     }
 
@@ -6228,7 +6314,9 @@
           name: 'Gulnaar Villa Billing Software',
           short_name: 'Gulnaar Billing',
           description: 'Offline & Mobile Ready Heritage Homestay & Hotel Billing Software',
+          id: location.pathname || '/Billing-Invoice/',
           start_url: location.href,
+          scope: location.pathname.replace(/[^/]*$/, '') || '/',
           display: 'standalone',
           orientation: 'any',
           background_color: '#f3f4f6',
@@ -6246,7 +6334,7 @@
 
         if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
           const swCode = `
-            const CACHE_NAME = 'hms-billing-pwa-v1';
+            const CACHE_NAME = 'gulnaar-billing-pwa-v2';
             self.addEventListener('install', (event) => {
               self.skipWaiting();
             });
