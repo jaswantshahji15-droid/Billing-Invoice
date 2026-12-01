@@ -65,7 +65,8 @@
       #billing-main-view > section,
       #saved-records-section,
       #billing-form-section,
-      #preview-toolbar {
+      #preview-toolbar,
+      #excel-billing-style-bar {
         display: none !important;
       }
       #billing-main-view > div {
@@ -547,6 +548,14 @@
             <label class="inline-flex items-center gap-1 font-semibold text-slate-700 bg-white px-2 py-0.5 rounded border border-slate-200">
               <span>Totals Color:</span>
               <input type="color" id="colorTotalsPicker" value="#0f172a" oninput="onBillStyleChange()" class="w-5 h-5 cursor-pointer border-0 bg-transparent p-0" />
+            </label>
+            <label class="inline-flex items-center gap-1 font-semibold text-slate-700 bg-white px-2 py-0.5 rounded border border-slate-200">
+              <span>Billed To Color:</span>
+              <input type="color" id="colorBilledToPicker" value="#334155" oninput="onBillStyleChange()" class="w-5 h-5 cursor-pointer border-0 bg-transparent p-0" />
+            </label>
+            <label class="inline-flex items-center gap-1 font-semibold text-slate-700 bg-white px-2 py-0.5 rounded border border-slate-200">
+              <span>Stay Summary Color:</span>
+              <input type="color" id="colorStaySummaryPicker" value="#334155" oninput="onBillStyleChange()" class="w-5 h-5 cursor-pointer border-0 bg-transparent p-0" />
             </label>
           </div>
         </div>
@@ -4139,7 +4148,9 @@
       roomsColor: '#0f172a',
       foodColor: '#334155',
       servicesColor: '#334155',
-      totalsColor: '#0f172a'
+      totalsColor: '#0f172a',
+      billedToColor: '#334155',
+      staySummaryColor: '#334155'
     };
 
     function getBillStyle() {
@@ -4157,7 +4168,9 @@
         roomsColor: saved.roomsColor || DEFAULT_BILL_STYLE.roomsColor,
         foodColor: saved.foodColor || DEFAULT_BILL_STYLE.foodColor,
         servicesColor: saved.servicesColor || DEFAULT_BILL_STYLE.servicesColor,
-        totalsColor: saved.totalsColor || DEFAULT_BILL_STYLE.totalsColor
+        totalsColor: saved.totalsColor || DEFAULT_BILL_STYLE.totalsColor,
+        billedToColor: saved.billedToColor || DEFAULT_BILL_STYLE.billedToColor,
+        staySummaryColor: saved.staySummaryColor || DEFAULT_BILL_STYLE.staySummaryColor
       };
     }
 
@@ -4183,7 +4196,9 @@
         ['colorRoomsPicker', s.roomsColor],
         ['colorFoodPicker', s.foodColor],
         ['colorServicesPicker', s.servicesColor],
-        ['colorTotalsPicker', s.totalsColor]
+        ['colorTotalsPicker', s.totalsColor],
+        ['colorBilledToPicker', s.billedToColor],
+        ['colorStaySummaryPicker', s.staySummaryColor]
       ];
       map.forEach(([id, val]) => {
         const el = document.getElementById(id);
@@ -4201,7 +4216,9 @@
         roomsColor: document.getElementById('colorRoomsPicker')?.value || cur.roomsColor,
         foodColor: document.getElementById('colorFoodPicker')?.value || cur.foodColor,
         servicesColor: document.getElementById('colorServicesPicker')?.value || cur.servicesColor,
-        totalsColor: document.getElementById('colorTotalsPicker')?.value || cur.totalsColor
+        totalsColor: document.getElementById('colorTotalsPicker')?.value || cur.totalsColor,
+        billedToColor: document.getElementById('colorBilledToPicker')?.value || cur.billedToColor,
+        staySummaryColor: document.getElementById('colorStaySummaryPicker')?.value || cur.staySummaryColor
       };
       localStorage.setItem(STORAGE_KEY_BILL_STYLE, JSON.stringify(next));
       syncBillStyleControlsFromState(next);
@@ -4519,20 +4536,20 @@
             </div>
 
             <div class="grid grid-cols-2 gap-3 py-1.5 text-[11px] border-b border-slate-200">
-              <div class="space-y-0.5">
-                <p class="text-[9px] ${fw} uppercase tracking-wider text-slate-400">Billed To (Guest Details)</p>
-                <p class="${fw} text-xs text-slate-900">${escapeHtml(d.customerName || 'Guest Name')}</p>
-                <p class="text-slate-600 ${fwMed}">${escapeHtml(d.address || '-')}</p>
-                <p class="text-slate-600 ${fwMed}">Mobile: <span class="${fwSemi} text-slate-800">${escapeHtml(d.mobileNo || '-')}</span></p>
-                <p class="text-slate-600 ${fwMed}">ID: <span class="${fwSemi} text-slate-800">${escapeHtml(d.idNo ? `${d.idProof} (${d.idNo})` : d.idProof)}</span></p>
-                ${(d.panNo && d.panNo.trim()) ? `<p class="text-slate-600 ${fwMed}">PAN Card No: <span class="${fwSemi} text-slate-800">${escapeHtml(d.panNo.trim())}</span></p>` : ''}
+              <div class="space-y-0.5" style="color:${bs.billedToColor};">
+                <p class="text-[9px] ${fw} uppercase tracking-wider opacity-75">Billed To (Guest Details)</p>
+                <p class="${fw} text-xs">${escapeHtml(d.customerName || 'Guest Name')}</p>
+                <p class="${fwMed} opacity-90">${escapeHtml(d.address || '-')}</p>
+                <p class="${fwMed} opacity-90">Mobile: <span class="${fwSemi}">${escapeHtml(d.mobileNo || '-')}</span></p>
+                <p class="${fwMed} opacity-90">ID: <span class="${fwSemi}">${escapeHtml(d.idNo ? `${d.idProof} (${d.idNo})` : d.idProof)}</span></p>
+                ${(d.panNo && d.panNo.trim()) ? `<p class="${fwMed} opacity-90">PAN Card No: <span class="${fwSemi}">${escapeHtml(d.panNo.trim())}</span></p>` : ''}
               </div>
-              <div class="space-y-0.5 text-right">
-                <p class="text-[9px] ${fw} uppercase tracking-wider text-slate-400">Stay Summary</p>
-                <p class="text-slate-600 ${fwMed}">Rooms: <span class="${fw} text-slate-800">${escapeHtml(roomSummaryStr)}</span></p>
-                <p class="text-slate-600 ${fwMed}">Check-In: <span class="${fwSemi} text-slate-800">${escapeHtml(formatDateDMY(d.checkIn))}</span></p>
-                <p class="text-slate-600 ${fwMed}">Check-Out: <span class="${fwSemi} text-slate-800">${escapeHtml(d.checkOut ? formatDateDMY(d.checkOut) : 'Active Stay')}</span></p>
-                <p class="text-slate-600 ${fwMed}">Total Stay: <span class="${fw} text-slate-800">${m.nights} Night(s)</span></p>
+              <div class="space-y-0.5 text-right" style="color:${bs.staySummaryColor};">
+                <p class="text-[9px] ${fw} uppercase tracking-wider opacity-75">Stay Summary</p>
+                <p class="${fwMed} opacity-90">Rooms: <span class="${fw}">${escapeHtml(roomSummaryStr)}</span></p>
+                <p class="${fwMed} opacity-90">Check-In: <span class="${fwSemi}">${escapeHtml(formatDateDMY(d.checkIn))}</span></p>
+                <p class="${fwMed} opacity-90">Check-Out: <span class="${fwSemi}">${escapeHtml(d.checkOut ? formatDateDMY(d.checkOut) : 'Active Stay')}</span></p>
+                <p class="${fwMed} opacity-90">Total Stay: <span class="${fw}">${m.nights} Night(s)</span></p>
               </div>
             </div>
 
