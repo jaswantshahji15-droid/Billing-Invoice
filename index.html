@@ -5409,8 +5409,7 @@
 
       const targetW = dims.widthMm;
       const targetH = dims.heightMm;
-      const renderScale = selectedDpi >= 300 ? 3 : 2.5;
-      const jpegQuality = 0.92;
+      const renderScale = selectedDpi >= 600 ? 5 : (selectedDpi >= 300 ? 3.5 : 2.5);
       const pxW = Math.round(targetW * 3.7795275591);
       const pxH = Math.round(targetH * 3.7795275591);
 
@@ -5471,7 +5470,7 @@
           return html2pdf()
             .set({
               margin: 0,
-              image: { type: 'jpeg', quality: jpegQuality },
+              image: { type: 'png', quality: 1.0 },
               html2canvas: {
                 scale: renderScale,
                 useCORS: true,
@@ -5494,8 +5493,8 @@
             .get('canvas')
             .then(canvas => {
               if (idx > 0) pdf.addPage([targetW, targetH], ps.orientation || 'portrait');
-              const imgData = canvas.toDataURL('image/jpeg', jpegQuality);
-              pdf.addImage(imgData, 'JPEG', 0, 0, targetW, targetH, `page_${idx + 1}`, 'FAST');
+              const imgData = canvas.toDataURL('image/png');
+              pdf.addImage(imgData, 'PNG', 0, 0, targetW, targetH, `page_${idx + 1}`, 'FAST');
             });
         });
       });
