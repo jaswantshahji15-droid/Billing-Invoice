@@ -15,6 +15,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Merriweather:wght@400;700&family=Montserrat:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Poppins:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
     body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
@@ -68,6 +69,7 @@
     }
     .hms-invoice-table tr,
     .hms-summary-keep-together,
+    .hms-bank-keep-together,
     .hms-footer-keep-together {
       page-break-inside: avoid;
       break-inside: avoid;
@@ -1359,6 +1361,49 @@
               <div>
                 <label class="block font-semibold text-slate-700">Bottom Extra Column / Declaration (e.g. E &amp; O E) (Editable)</label>
                 <input type="text" id="set-footer-eoe" placeholder="e.g. E & O E" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs bg-white" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-emerald-50/50 border border-emerald-200 rounded-xl p-4 space-y-3">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-950 border-b border-emerald-200 pb-2">Bank Details &amp; Payment QR Code (Optional - Shows on Bill)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="sm:col-span-2">
+              <label class="block font-semibold text-slate-700">Account Holder Name</label>
+              <input type="text" id="set-bank-holder" placeholder="e.g. Gulnaar Villa / Adventures India Pvt. Ltd." class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs bg-white" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700">Bank IFSC Code <span class="text-[10px] font-normal text-emerald-700">(Auto-detects Bank &amp; Branch)</span></label>
+              <input type="text" id="set-bank-ifsc" maxlength="11" oninput="autoFetchIfscDetails(this.value)" placeholder="e.g. SBIN0001234" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs bg-white uppercase" />
+              <p id="set-ifsc-status" class="text-[10px] text-slate-500 mt-1">11-digit IFSC daalte hi Bank aur Branch apne aap fill ho jayenge.</p>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700">Account Number</label>
+              <input type="text" id="set-bank-account" placeholder="e.g. 123456789012" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs bg-white" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700">Bank Name</label>
+              <input type="text" id="set-bank-name" placeholder="e.g. State Bank of India" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs bg-white" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700">Branch Name</label>
+              <input type="text" id="set-bank-branch" placeholder="e.g. Dehradun Main Branch" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs bg-white" />
+            </div>
+          </div>
+          <div class="pt-1 border-t border-emerald-200/80">
+            <label class="block font-semibold text-slate-700 mb-1.5">Payment QR Code (Scanner)</label>
+            <div class="flex items-center gap-3">
+              <div class="w-16 h-16 bg-white rounded-lg border border-slate-300 p-1 flex items-center justify-center shrink-0">
+                <img id="set-qr-preview" src="" alt="QR Preview" class="max-w-full max-h-full object-contain hidden" />
+              </div>
+              <div class="text-xs space-y-1.5 flex-1">
+                <input type="file" id="set-bank-qr" accept="image/*,application/pdf,.pdf,.png,.jpg,.jpeg,.webp,.svg" onchange="handleBankQrUpload(event)"
+                  class="block w-full text-xs text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:bg-emerald-700 file:text-white hover:file:bg-emerald-600 cursor-pointer" />
+                <p id="set-qr-status" class="text-[11px] text-slate-600">High-res PNG, JPG, SVG &amp; PDF supported without blur</p>
+                <div class="flex flex-wrap gap-3 pt-0.5">
+                  <button type="button" onclick="removeBankQr()" class="text-rose-600 underline text-[11px]">Remove QR</button>
+                </div>
               </div>
             </div>
           </div>
@@ -5109,6 +5154,29 @@
         </div>
       ` : '';
 
+      const hasBankText = Boolean((settings.bankHolder || '').trim() || (settings.bankName || '').trim() || (settings.bankBranch || '').trim() || (settings.bankAccount || '').trim() || (settings.bankIfsc || '').trim());
+      const hasBankQr = Boolean(settings.bankQr);
+      const bankSectionHtml = (isLastPage && (hasBankText || hasBankQr)) ? `
+        <div class="hms-bank-keep-together mt-2 pt-1.5 border-t border-slate-200 flex items-center justify-between gap-3 bg-slate-50/80 border border-slate-200 rounded px-2.5 py-1.5 text-[10px] leading-snug">
+          <div class="space-y-0.5 flex-1 min-w-0">
+            <p class="${fw} uppercase tracking-wider text-slate-800 text-[9.5px] underline">Bank Details for Payment</p>
+            ${(settings.bankHolder || '').trim() ? `<p class="text-slate-700"><span class="${fwSemi}">A/C Holder:</span> <span class="${fw}">${escapeHtml(settings.bankHolder.trim())}</span></p>` : ''}
+            ${(settings.bankName || '').trim() ? `<p class="text-slate-700"><span class="${fwSemi}">Bank Name:</span> <span class="${fw}">${escapeHtml(settings.bankName.trim())}</span></p>` : ''}
+            ${(settings.bankBranch || '').trim() ? `<p class="text-slate-700"><span class="${fwSemi}">Branch:</span> <span class="${fwMed}">${escapeHtml(settings.bankBranch.trim())}</span></p>` : ''}
+            <div class="flex flex-wrap gap-x-4 gap-y-0.5">
+              ${(settings.bankAccount || '').trim() ? `<p class="text-slate-700"><span class="${fwSemi}">A/C No:</span> <span class="${fw}">${escapeHtml(settings.bankAccount.trim())}</span></p>` : ''}
+              ${(settings.bankIfsc || '').trim() ? `<p class="text-slate-700"><span class="${fwSemi}">IFSC Code:</span> <span class="${fw}">${escapeHtml(settings.bankIfsc.trim())}</span></p>` : ''}
+            </div>
+          </div>
+          ${hasBankQr ? `
+          <div class="shrink-0 flex flex-col items-center bg-white border border-slate-300 rounded p-1">
+            <img src="${settings.bankQr}" alt="Payment QR" style="width:68px;height:68px;object-fit:contain;image-rendering:crisp-edges;" />
+            <span class="text-[8.5px] ${fw} text-slate-700 mt-0.5 tracking-wide uppercase">Scan &amp; Pay</span>
+          </div>
+          ` : ''}
+        </div>
+      ` : '';
+
       const footerGreeting = settings.footerGreeting ?? 'Thank you for staying with us!';
       const footerTerms = settings.footerTerms ?? 'All Disputes Subject To Dehradun Jurisdiction Only.';
       const footerEoe = settings.footerEoe ?? 'E & O E';
@@ -5170,6 +5238,7 @@
             </div>
 
             ${summarySectionHtml}
+            ${bankSectionHtml}
           </div>
 
           <div class="hms-footer-keep-together mt-2.5 pt-2 text-[10px] border-t border-slate-200 grid grid-cols-3 items-end gap-2 text-slate-600" style="${innerScaleStyle}">
@@ -5886,6 +5955,28 @@
       document.getElementById('set-footer-terms').value = settings.footerTerms ?? 'Subject to local jurisdiction. Computer generated invoice.';
       document.getElementById('set-footer-eoe').value = settings.footerEoe ?? 'E & O E';
       document.getElementById('set-logo-status').textContent = settings.logo ? 'Logo uploaded & ready' : 'High-res PNG & PDF supported without blur';
+      document.getElementById('set-bank-holder').value = settings.bankHolder || '';
+      const ifscStatusEl = document.getElementById('set-ifsc-status');
+      if (ifscStatusEl) {
+        ifscStatusEl.textContent = '11-digit IFSC daalte hi Bank aur Branch apne aap fill ho jayenge.';
+        ifscStatusEl.className = 'text-[10px] text-slate-500 mt-1';
+      }
+      document.getElementById('set-bank-name').value = settings.bankName || '';
+      document.getElementById('set-bank-branch').value = settings.bankBranch || '';
+      document.getElementById('set-bank-account').value = settings.bankAccount || '';
+      document.getElementById('set-bank-ifsc').value = settings.bankIfsc || '';
+      const qrStatusEl = document.getElementById('set-qr-status');
+      if (qrStatusEl) qrStatusEl.textContent = settings.bankQr ? 'QR Code uploaded & ready' : 'High-res PNG, JPG, SVG & PDF supported without blur';
+      const qrPrev = document.getElementById('set-qr-preview');
+      if (qrPrev) {
+        if (settings.bankQr) {
+          qrPrev.src = settings.bankQr;
+          qrPrev.classList.remove('hidden');
+        } else {
+          qrPrev.src = '';
+          qrPrev.classList.add('hidden');
+        }
+      }
       const logoPrev = document.getElementById('set-logo-preview');
       if (logoPrev) {
         if (settings.logo) {
@@ -6100,6 +6191,209 @@
       if (prev) prev.classList.add('hidden');
     }
 
+    function renderPdfQrToHighResPng(file, callback) {
+      const statusEl = document.getElementById('set-qr-status');
+      if (!window.pdfjsLib) {
+        alert('PDF renderer still loading, please try again in a second.');
+        return;
+      }
+      if (statusEl) statusEl.textContent = 'Rendering ultra-crisp PDF QR Code...';
+      const reader = new FileReader();
+      reader.onload = async function(ev) {
+        try {
+          const typedArray = new Uint8Array(ev.target.result);
+          const pdfDoc = await pdfjsLib.getDocument({ data: typedArray }).promise;
+          const page = await pdfDoc.getPage(1);
+          const viewport = page.getViewport({ scale: 5.0 });
+          const canvas = document.createElement('canvas');
+          canvas.width = viewport.width;
+          canvas.height = viewport.height;
+          const ctx = canvas.getContext('2d');
+          ctx.imageSmoothingEnabled = false;
+          await page.render({ canvasContext: ctx, viewport: viewport }).promise;
+          const pngDataUrl = canvas.toDataURL('image/png', 1.0);
+          if (statusEl) statusEl.textContent = 'PDF QR converted to crisp HD PNG!';
+          callback(pngDataUrl);
+        } catch (err) {
+          console.error(err);
+          if (statusEl) statusEl.textContent = 'Error reading PDF QR.';
+          alert('Could not render PDF QR. Please try another PDF, PNG, JPG or SVG.');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    async function detectNameFromQrDataUrl(dataUrl) {
+      const statusEl = document.getElementById('set-qr-status');
+      try {
+        const img = await new Promise((resolve, reject) => {
+          const el = new Image();
+          el.onload = () => resolve(el);
+          el.onerror = reject;
+          el.src = dataUrl;
+        });
+
+        let w = img.naturalWidth || img.width || 800;
+        let h = img.naturalHeight || img.height || 800;
+        const maxDim = 1000;
+        if (w > maxDim || h > maxDim) {
+          const ratio = Math.min(maxDim / w, maxDim / h);
+          w = Math.max(1, Math.round(w * ratio));
+          h = Math.max(1, Math.round(h * ratio));
+        }
+
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+
+        let rawText = '';
+        if ('BarcodeDetector' in window) {
+          try {
+            const detector = new BarcodeDetector({ formats: ['qr_code'] });
+            const barcodes = await detector.detect(canvas);
+            if (barcodes && barcodes.length > 0 && barcodes[0].rawValue) {
+              rawText = barcodes[0].rawValue;
+            }
+          } catch (_) {}
+        }
+
+        if (!rawText && typeof window.jsQR === 'function') {
+          const imgData = ctx.getImageData(0, 0, w, h);
+          const decoded = window.jsQR(imgData.data, w, h, { inversionAttempts: 'attemptBoth' });
+          if (decoded && decoded.data) {
+            rawText = decoded.data;
+          }
+        }
+
+        if (!rawText) return;
+
+        const qIdx = rawText.indexOf('?');
+        if (qIdx !== -1) {
+          const params = new URLSearchParams(rawText.slice(qIdx + 1));
+          const pn = (params.get('pn') || '').trim();
+          const pa = (params.get('pa') || '').trim();
+          if (pn) {
+            const holderInput = document.getElementById('set-bank-holder');
+            if (holderInput) holderInput.value = pn;
+            if (statusEl) {
+              statusEl.textContent = `✓ QR Name Detected: ${pn}${pa ? ' (' + pa + ')' : ''}`;
+              statusEl.className = 'text-[11px] text-emerald-700 font-semibold';
+            }
+            return;
+          }
+          if (pa && statusEl) {
+            statusEl.textContent = `✓ QR UPI ID Detected: ${pa} (Name manually daalein)`;
+            statusEl.className = 'text-[11px] text-emerald-700 font-semibold';
+          }
+        }
+      } catch (err) {
+        console.warn('QR decode skipped:', err);
+      }
+    }
+
+    function handleBankQrUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const statusEl = document.getElementById('set-qr-status');
+      if (statusEl) statusEl.className = 'text-[11px] text-slate-600';
+      const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+      if (isPdf) {
+        renderPdfQrToHighResPng(file, (pngDataUrl) => {
+          settings.bankQr = pngDataUrl;
+          const prev = document.getElementById('set-qr-preview');
+          if (prev) { prev.src = pngDataUrl; prev.classList.remove('hidden'); }
+          detectNameFromQrDataUrl(pngDataUrl);
+        });
+      } else {
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+          settings.bankQr = ev.target.result;
+          if (statusEl) statusEl.textContent = 'Crisp QR Code loaded!';
+          const prev = document.getElementById('set-qr-preview');
+          if (prev) { prev.src = ev.target.result; prev.classList.remove('hidden'); }
+          detectNameFromQrDataUrl(ev.target.result);
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    let lastFetchedIfsc = '';
+    let ifscFetchTimer = null;
+
+    function autoFetchIfscDetails(rawVal) {
+      const clean = String(rawVal || '').trim().toUpperCase();
+      const statusEl = document.getElementById('set-ifsc-status');
+      if (ifscFetchTimer) clearTimeout(ifscFetchTimer);
+
+      if (!clean) {
+        lastFetchedIfsc = '';
+        if (statusEl) {
+          statusEl.textContent = '11-digit IFSC daalte hi Bank aur Branch apne aap fill ho jayenge.';
+          statusEl.className = 'text-[10px] text-slate-500 mt-1';
+        }
+        return;
+      }
+
+      if (clean.length < 11) {
+        if (statusEl) {
+          statusEl.textContent = `IFSC (${clean.length}/11 characters)...`;
+          statusEl.className = 'text-[10px] text-slate-500 mt-1';
+        }
+        return;
+      }
+
+      if (!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(clean)) {
+        if (statusEl) {
+          statusEl.textContent = 'IFSC format sahi nahi hai (e.g. SBIN0001234).';
+          statusEl.className = 'text-[10px] text-amber-700 mt-1';
+        }
+        return;
+      }
+
+      if (clean === lastFetchedIfsc) return;
+
+      if (statusEl) {
+        statusEl.textContent = 'Bank & Branch details fetch ho rahi hain...';
+        statusEl.className = 'text-[10px] text-indigo-700 mt-1 font-semibold';
+      }
+
+      ifscFetchTimer = setTimeout(async () => {
+        try {
+          const res = await fetch(`https://ifsc.razorpay.com/${encodeURIComponent(clean)}`);
+          if (!res.ok) throw new Error('Not found');
+          const data = await res.json();
+          lastFetchedIfsc = clean;
+          const bankInput = document.getElementById('set-bank-name');
+          const branchInput = document.getElementById('set-bank-branch');
+          if (bankInput && data.BANK) bankInput.value = data.BANK;
+          if (branchInput && data.BRANCH) branchInput.value = data.BRANCH;
+          if (statusEl) {
+            statusEl.textContent = `✓ Detected: ${data.BANK || ''}${data.BRANCH ? ' — ' + data.BRANCH : ''}`;
+            statusEl.className = 'text-[10px] text-emerald-700 mt-1 font-semibold';
+          }
+        } catch (err) {
+          if (statusEl) {
+            statusEl.textContent = 'IFSC auto-detect nahi ho paya (offline ya invalid IFSC) — manually enter karein.';
+            statusEl.className = 'text-[10px] text-rose-600 mt-1';
+          }
+        }
+      }, 250);
+    }
+
+    function removeBankQr() {
+      settings.bankQr = '';
+      const statusEl = document.getElementById('set-qr-status');
+      if (statusEl) statusEl.textContent = 'QR Code removed.';
+      const prev = document.getElementById('set-qr-preview');
+      if (prev) { prev.src = ''; prev.classList.add('hidden'); }
+      const inp = document.getElementById('set-bank-qr');
+      if (inp) inp.value = '';
+    }
+
     function saveSettings() {
       settings.name = document.getElementById('set-prop-name').value.trim() || 'Heritage Villa & Homestay';
       settings.tagline = document.getElementById('set-prop-tagline').value.trim();
@@ -6109,6 +6403,11 @@
       settings.footerGreeting = document.getElementById('set-footer-greeting').value;
       settings.footerTerms = document.getElementById('set-footer-terms').value;
       settings.footerEoe = document.getElementById('set-footer-eoe').value;
+      settings.bankHolder = (document.getElementById('set-bank-holder')?.value || '').trim();
+      settings.bankName = (document.getElementById('set-bank-name')?.value || '').trim();
+      settings.bankBranch = (document.getElementById('set-bank-branch')?.value || '').trim();
+      settings.bankAccount = (document.getElementById('set-bank-account')?.value || '').trim();
+      settings.bankIfsc = (document.getElementById('set-bank-ifsc')?.value || '').trim().toUpperCase();
 
       const lockCheckbox = document.getElementById('set-lock-enabled');
       const newPassVal = (document.getElementById('set-app-password')?.value || '').trim();
