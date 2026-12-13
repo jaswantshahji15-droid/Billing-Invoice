@@ -371,6 +371,28 @@
               </div>
             </div>
 
+            <!-- Quick Room GST Mode & Preset Bar (+ Add GST / - Less GST) -->
+            <div class="bg-emerald-50/90 border border-emerald-200 rounded-lg p-2.5 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-[11px] font-bold text-emerald-950 uppercase tracking-wide">Quick Room GST (+ Add / - Less)</span>
+                <span id="room-gst-mode-badge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-white border border-emerald-300 text-emerald-900">Mode: - Less GST (Inclusive)</span>
+              </div>
+              <div class="grid grid-cols-5 gap-1.5">
+                <button type="button" data-gst-preset="exclusive-5" onclick="applyQuickRoomGst('exclusive', 5)" class="quick-gst-btn py-1 rounded border border-emerald-300 bg-white hover:bg-emerald-100 text-xs font-bold text-slate-900 transition">+5%</button>
+                <button type="button" data-gst-preset="exclusive-9" onclick="applyQuickRoomGst('exclusive', 9)" class="quick-gst-btn py-1 rounded border border-emerald-300 bg-white hover:bg-emerald-100 text-xs font-bold text-slate-900 transition">+9%</button>
+                <button type="button" data-gst-preset="exclusive-12" onclick="applyQuickRoomGst('exclusive', 12)" class="quick-gst-btn py-1 rounded border border-emerald-300 bg-white hover:bg-emerald-100 text-xs font-bold text-slate-900 transition">+12%</button>
+                <button type="button" data-gst-preset="exclusive-18" onclick="applyQuickRoomGst('exclusive', 18)" class="quick-gst-btn py-1 rounded border border-emerald-300 bg-white hover:bg-emerald-100 text-xs font-bold text-slate-900 transition">+18%</button>
+                <button type="button" data-gst-preset="exclusive-28" onclick="applyQuickRoomGst('exclusive', 28)" class="quick-gst-btn py-1 rounded border border-emerald-300 bg-white hover:bg-emerald-100 text-xs font-bold text-slate-900 transition">+28%</button>
+              </div>
+              <div class="grid grid-cols-5 gap-1.5">
+                <button type="button" data-gst-preset="inclusive-5" onclick="applyQuickRoomGst('inclusive', 5)" class="quick-gst-btn py-1 rounded border border-emerald-300 bg-white hover:bg-emerald-100 text-xs font-bold text-slate-900 transition">-5%</button>
+                <button type="button" data-gst-preset="inclusive-9" onclick="applyQuickRoomGst('inclusive', 9)" class="quick-gst-btn py-1 rounded border border-emerald-300 bg-white hover:bg-emerald-100 text-xs font-bold text-slate-900 transition">-9%</button>
+                <button type="button" data-gst-preset="inclusive-12" onclick="applyQuickRoomGst('inclusive', 12)" class="quick-gst-btn py-1 rounded border border-emerald-300 bg-white hover:bg-emerald-100 text-xs font-bold text-slate-900 transition">-12%</button>
+                <button type="button" data-gst-preset="inclusive-18" onclick="applyQuickRoomGst('inclusive', 18)" class="quick-gst-btn py-1 rounded border border-emerald-300 bg-white hover:bg-emerald-100 text-xs font-bold text-slate-900 transition">-18%</button>
+                <button type="button" data-gst-preset="inclusive-28" onclick="applyQuickRoomGst('inclusive', 28)" class="quick-gst-btn py-1 rounded border border-emerald-300 bg-white hover:bg-emerald-100 text-xs font-bold text-slate-900 transition">-28%</button>
+              </div>
+            </div>
+
             <!-- Dynamic Rooms List (Each room has its own editable CGST % & SGST %) -->
             <div id="room-items-container" class="space-y-2.5"></div>
 
@@ -3665,7 +3687,8 @@
           roomNo: rm.roomNo || '',
           tariffPerNight: parseFloat(rm.tariffPerNight) || 0,
           cgstPct: rm.cgstPct !== undefined ? (parseFloat(rm.cgstPct) || 0) : fallbackCgst,
-          sgstPct: rm.sgstPct !== undefined ? (parseFloat(rm.sgstPct) || 0) : fallbackSgst
+          sgstPct: rm.sgstPct !== undefined ? (parseFloat(rm.sgstPct) || 0) : fallbackSgst,
+          gstMode: rm.gstMode === 'exclusive' ? 'exclusive' : (rec.roomGstMode === 'exclusive' ? 'exclusive' : 'inclusive')
         }));
       }
       return [{
@@ -3673,7 +3696,8 @@
         roomNo: rec.roomNo || '',
         tariffPerNight: parseFloat(rec.tariffPerNight) || 0,
         cgstPct: fallbackCgst,
-        sgstPct: fallbackSgst
+        sgstPct: fallbackSgst,
+        gstMode: rec.roomGstMode === 'exclusive' ? 'exclusive' : 'inclusive'
       }];
     }
 
@@ -3806,16 +3830,91 @@
       recalculateAll(true);
     }
 
+    function calcRoomLineAmounts(rm, rmNights) {
+      const tariff = parseFloat(rm.tariffPerNight) || 0;
+      const rCgstPct = parseFloat(rm.cgstPct) || 0;
+      const rSgstPct = parseFloat(rm.sgstPct) || 0;
+      const rTotPct = rCgstPct + rSgstPct;
+      const gstMode = rm.gstMode === 'exclusive' ? 'exclusive' : 'inclusive';
+      const rawTotal = tariff * rmNights;
+
+      let rBase = 0, rCgst = 0, rSgst = 0, rmIncl = 0;
+      if (gstMode === 'exclusive') {
+        rBase = rawTotal;
+        rCgst = rBase * (rCgstPct / 100);
+        rSgst = rBase * (rSgstPct / 100);
+        rmIncl = rBase + rCgst + rSgst;
+      } else {
+        rmIncl = rawTotal;
+        rBase = rTotPct > 0 ? rmIncl / (1 + rTotPct / 100) : rmIncl;
+        rCgst = rBase * (rCgstPct / 100);
+        rSgst = rBase * (rSgstPct / 100);
+      }
+      return { gstMode, rBase, rCgst, rSgst, rmIncl, rCgstPct, rSgstPct };
+    }
+
+    function updateQuickGstButtonsHighlight() {
+      const first = roomItems[0] || {};
+      const mode = first.gstMode === 'exclusive' ? 'exclusive' : 'inclusive';
+      const totPct = Number(((parseFloat(first.cgstPct) || 0) + (parseFloat(first.sgstPct) || 0)).toFixed(2));
+      const allSame = roomItems.every(r =>
+        (r.gstMode === 'exclusive' ? 'exclusive' : 'inclusive') === mode &&
+        Number(((parseFloat(r.cgstPct) || 0) + (parseFloat(r.sgstPct) || 0)).toFixed(2)) === totPct
+      );
+      const badge = document.getElementById('room-gst-mode-badge');
+      if (badge) {
+        const hasMixed = !roomItems.every(r => (r.gstMode === 'exclusive' ? 'exclusive' : 'inclusive') === mode);
+        if (hasMixed) {
+          badge.textContent = 'Mode: Mixed (+ / -)';
+          badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 border border-amber-300 text-amber-900';
+        } else if (mode === 'exclusive') {
+          badge.textContent = `Mode: + Add GST (${totPct}%)`;
+          badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-700 border border-emerald-800 text-white';
+        } else {
+          badge.textContent = `Mode: - Less GST (${totPct}% Incl.)`;
+          badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-white border border-emerald-300 text-emerald-900';
+        }
+      }
+      document.querySelectorAll('.quick-gst-btn').forEach(btn => {
+        const key = btn.getAttribute('data-gst-preset');
+        const active = allSame && key === `${mode}-${totPct}`;
+        if (active) {
+          btn.className = 'quick-gst-btn py-1 rounded border border-emerald-800 bg-emerald-700 text-white text-xs font-bold shadow-sm transition';
+        } else {
+          btn.className = 'quick-gst-btn py-1 rounded border border-emerald-300 bg-white hover:bg-emerald-100 text-xs font-bold text-slate-900 transition';
+        }
+      });
+    }
+
+    function applyQuickRoomGst(mode, totalGstPct) {
+      const half = Number((totalGstPct / 2).toFixed(2));
+      roomItems.forEach(rm => {
+        rm.gstMode = mode === 'exclusive' ? 'exclusive' : 'inclusive';
+        rm.cgstPct = half;
+        rm.sgstPct = half;
+      });
+      renderRoomRows();
+      recalculateAll(true);
+    }
+
+    function toggleRoomGstMode(idx) {
+      if (!roomItems[idx]) return;
+      roomItems[idx].gstMode = roomItems[idx].gstMode === 'exclusive' ? 'inclusive' : 'exclusive';
+      renderRoomRows();
+      recalculateAll(true);
+    }
+
     function updateRoomTotalsOnly() {
       const mainNights = Math.max(1, parseInt(document.getElementById('stayNights').value, 10) || 1);
       roomItems.forEach((rm, idx) => {
         const subEl = document.getElementById(`room-row-total-${idx}`);
         if (subEl) {
           const rmNights = calcRoomNights(rm, mainNights);
-          const lineAmt = (parseFloat(rm.tariffPerNight) || 0) * rmNights;
-          subEl.textContent = `₹${lineAmt.toFixed(0)}`;
+          const calc = calcRoomLineAmounts(rm, rmNights);
+          subEl.textContent = `₹${calc.rmIncl.toFixed(0)}`;
         }
       });
+      updateQuickGstButtonsHighlight();
     }
 
     function renderRoomRows() {
@@ -3831,10 +3930,13 @@
         if (!rm.checkOut && mainOut) rm.checkOut = mainOut;
         if (rm.cgstPct === undefined) rm.cgstPct = 9;
         if (rm.sgstPct === undefined) rm.sgstPct = 9;
+        if (!rm.gstMode) rm.gstMode = 'inclusive';
 
         const rmNights = calcRoomNights(rm, mainNights);
         rm.nights = rmNights;
-        const lineAmt = (parseFloat(rm.tariffPerNight) || 0) * rmNights;
+        const calc = calcRoomLineAmounts(rm, rmNights);
+        const lineAmt = calc.rmIncl;
+        const isExcl = calc.gstMode === 'exclusive';
 
         const optionList = cats.includes(rm.roomType) ? cats : [rm.roomType, ...cats].filter(Boolean);
         const optionsHtml = optionList.map(cat =>
@@ -3858,7 +3960,7 @@
             <div id="room-row-total-${idx}" class="col-span-2 text-right text-xs font-bold text-slate-800 pr-0.5">₹${lineAmt.toFixed(0)}</div>
             <button type="button" onclick="removeRoomRow(${idx})" class="col-span-1 text-rose-600 hover:bg-rose-100 rounded py-1 font-bold text-xs">✕</button>
           </div>
-          <div class="grid grid-cols-5 gap-1.5 pt-1 border-t border-slate-200/80 text-[11px]">
+          <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 pt-1 border-t border-slate-200/80 text-[11px]">
             <div>
               <label class="block text-[10px] font-semibold text-slate-500">Check-In</label>
               <input type="date" value="${rm.checkIn || ''}" onchange="onRoomDateChange(${idx}, 'checkIn', this.value)"
@@ -3876,15 +3978,22 @@
                 class="mt-0.5 w-full rounded border border-slate-300 px-1 py-0.5 text-[11px] font-semibold bg-white text-center" />
             </div>
             <div>
+              <label class="block text-[10px] font-bold text-emerald-800">GST Mode</label>
+              <button type="button" onclick="toggleRoomGstMode(${idx})"
+                class="mt-0.5 w-full rounded border px-1 py-0.5 text-[10px] font-bold text-center transition ${isExcl ? 'bg-emerald-700 border-emerald-800 text-white' : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-100'}">
+                ${isExcl ? '+ Add GST' : '- Less GST'}
+              </button>
+            </div>
+            <div>
               <label class="block text-[10px] font-bold text-amber-800">CGST %</label>
               <input type="number" step="0.01" value="${rm.cgstPct}"
-                oninput="roomItems[${idx}].cgstPct=parseFloat(this.value)||0; recalculateAll(true)"
+                oninput="roomItems[${idx}].cgstPct=parseFloat(this.value)||0; updateRoomTotalsOnly(); recalculateAll(true)"
                 class="mt-0.5 w-full rounded border border-amber-300 px-1 py-0.5 text-[11px] font-bold bg-white text-center" />
             </div>
             <div>
               <label class="block text-[10px] font-bold text-amber-800">SGST %</label>
               <input type="number" step="0.01" value="${rm.sgstPct}"
-                oninput="roomItems[${idx}].sgstPct=parseFloat(this.value)||0; recalculateAll(true)"
+                oninput="roomItems[${idx}].sgstPct=parseFloat(this.value)||0; updateRoomTotalsOnly(); recalculateAll(true)"
                 class="mt-0.5 w-full rounded border border-amber-300 px-1 py-0.5 text-[11px] font-bold bg-white text-center" />
             </div>
           </div>
@@ -4121,14 +4230,15 @@
         rm.computedNights = rmNights;
         totalRoomNights += rmNights;
 
-        const rmIncl = (parseFloat(rm.tariffPerNight) || 0) * rmNights;
-        const rCgstPct = parseFloat(rm.cgstPct) || 0;
-        const rSgstPct = parseFloat(rm.sgstPct) || 0;
-        const rTotPct = rCgstPct + rSgstPct;
-        const rBase = rTotPct > 0 ? rmIncl / (1 + rTotPct / 100) : rmIncl;
-        const rCgst = rBase * (rCgstPct / 100);
-        const rSgst = rBase * (rSgstPct / 100);
+        const calc = calcRoomLineAmounts(rm, rmNights);
+        const rmIncl = calc.rmIncl;
+        const rBase = calc.rBase;
+        const rCgstPct = calc.rCgstPct;
+        const rSgstPct = calc.rSgstPct;
+        const rCgst = calc.rCgst;
+        const rSgst = calc.rSgst;
 
+        rm.gstMode = calc.gstMode;
         rm.lineIncl = rmIncl;
         rm.lineBase = rBase;
         rm.lineCgstPct = rCgstPct;
@@ -4312,6 +4422,7 @@
         tariffPerNight: parseFloat(r.tariffPerNight) || 0,
         cgstPct: r.cgstPct !== undefined ? (parseFloat(r.cgstPct) || 0) : 9,
         sgstPct: r.sgstPct !== undefined ? (parseFloat(r.sgstPct) || 0) : 9,
+        gstMode: r.gstMode === 'exclusive' ? 'exclusive' : 'inclusive',
         checkIn: r.checkIn || document.getElementById('checkIn').value || '',
         checkOut: r.checkOut || document.getElementById('checkOut').value || '',
         nights: calcRoomNights(r, parseInt(document.getElementById('stayNights').value, 10) || 1)
@@ -4336,6 +4447,7 @@
         tariffPerNight: cleanedRooms[0]?.tariffPerNight || 0,
         cgstPct: cleanedRooms[0]?.cgstPct ?? 9,
         sgstPct: cleanedRooms[0]?.sgstPct ?? 9,
+        roomGstMode: cleanedRooms[0]?.gstMode || 'inclusive',
         foodItems: foodItems.filter(f => f.name.trim() !== '' || f.rate > 0),
         foodCgstPct: parseFloat(document.getElementById('foodCgstPct').value) || 0,
         foodSgstPct: parseFloat(document.getElementById('foodSgstPct').value) || 0,
@@ -4863,13 +4975,14 @@
 
       m.rooms.forEach(rm => {
         const rmNights = rm.computedNights || calcRoomNights(rm, m.nights);
-        const lineAmt = (parseFloat(rm.tariffPerNight) || 0) * rmNights;
+        const lineAmt = rm.lineIncl !== undefined ? rm.lineIncl : ((parseFloat(rm.tariffPerNight) || 0) * rmNights);
         const stayNote = (rm.checkIn || rm.checkOut) ? ` (${formatDateDMY(rm.checkIn)} to ${rm.checkOut ? formatDateDMY(rm.checkOut) : 'Active'})` : '';
+        const modeTag = rm.gstMode === 'exclusive' ? ' (+GST)' : '';
         rows.push({
           weight: 1.5,
           html: `
             <tr style="font-weight:${fwVal};${roomCss}">
-              <td class="py-1 px-2.5" style="font-weight:${fwSubVal};${roomCss}">Room Tariff — ${escapeHtml(rm.roomType)} (Room ${escapeHtml(rm.roomNo || '-')})<span class="text-[10px] block" style="opacity:0.85;font-weight:${fwSubVal};${roomCss}">${escapeHtml(stayNote.trim())} | Base: ₹${rm.lineBase.toFixed(2)} | <span style="${cgstCss}">CGST (${rm.lineCgstPct}%): ₹${rm.lineCgstAmt.toFixed(2)}</span> + <span style="${sgstCss}">SGST (${rm.lineSgstPct}%): ₹${rm.lineSgstAmt.toFixed(2)}</span></span></td>
+              <td class="py-1 px-2.5" style="font-weight:${fwSubVal};${roomCss}">Room Tariff — ${escapeHtml(rm.roomType)} (Room ${escapeHtml(rm.roomNo || '-')})<span class="text-[10px] block" style="opacity:0.85;font-weight:${fwSubVal};${roomCss}">${escapeHtml(stayNote.trim())} | Base: ₹${rm.lineBase.toFixed(2)}${modeTag} | <span style="${cgstCss}">CGST (${rm.lineCgstPct}%): ₹${rm.lineCgstAmt.toFixed(2)}</span> + <span style="${sgstCss}">SGST (${rm.lineSgstPct}%): ₹${rm.lineSgstAmt.toFixed(2)}</span></span></td>
               <td class="py-1 px-2.5 text-center" style="font-weight:${fwSubVal};${roomCss}">${rmNights}</td>
               <td class="py-1 px-2.5 text-right" style="font-weight:${fwSubVal};${roomCss}">${(parseFloat(rm.tariffPerNight) || 0).toFixed(2)}</td>
               <td class="py-1 px-2.5 text-right" style="font-weight:${fwVal};${roomCss}">${lineAmt.toFixed(2)}</td>
@@ -5028,7 +5141,7 @@
       const summarySectionHtml = isLastPage ? `
         <div class="hms-summary-keep-together mt-2 pt-1.5 border-t border-slate-300 grid grid-cols-2 gap-2.5 text-[10.5px] leading-tight">
           <div class="bg-slate-50 p-1.5 space-y-0.5 rounded border border-slate-200">
-            <p class="${fw} underline" style="${roomCss}">Room Tariff Tax Breakdown (Inclusive)</p>
+            <p class="${fw} underline" style="${roomCss}">Room Tariff Tax Breakdown (${m.rooms.every(r => r.gstMode === 'exclusive') ? 'Exclusive / +GST' : (m.rooms.some(r => r.gstMode === 'exclusive') ? 'Incl. / +GST' : 'Inclusive')})</p>
             ${perRoomTaxBreakdownHtml}
             <div class="flex justify-between" style="${roomCss}">
               <span>Room Base Tariff (Excl. Tax):</span>
