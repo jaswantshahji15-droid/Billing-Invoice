@@ -3692,7 +3692,8 @@
       const dtInput = document.getElementById('invoiceDate');
       if (invInput && dtInput) {
         const curInv = invInput.value.trim();
-        const isExisting = records.some(r => r.invoiceNo === curInv);
+        const targetFy = getFinancialYear(dtInput.value);
+        const isExisting = records.some(r => r.invoiceNo === curInv && getFinancialYear(r.invoiceDate || r.checkIn) === targetFy);
         if (!isExisting && !invInput.dataset.manual) {
           invInput.value = getNextInvoiceNo(dtInput.value);
         }
@@ -3768,7 +3769,8 @@
 
     function lookupByInvoiceNo(val) {
       const clean = val.trim();
-      const found = records.find(r => r.invoiceNo === clean);
+      const curFy = getFinancialYear(document.getElementById('invoiceDate')?.value);
+      const found = records.find(r => r.invoiceNo === clean && getFinancialYear(r.invoiceDate || r.checkIn) === curFy);
       if (found) {
         loadRecordIntoForm(found);
       } else {
@@ -5205,7 +5207,7 @@
 
       const summarySectionHtml = isLastPage ? `
         <div class="hms-summary-keep-together mt-2 pt-1.5 border-t border-slate-300 flex justify-end text-[10.5px] leading-tight">
-          <div class="w-full sm:w-[62%] space-y-0.5">
+          <div class="w-full sm:w-[44%] min-w-[265px] space-y-0.5">
             <div class="flex justify-between" style="${roomCss}">
               <span>Total Room Charges (Without GST):</span>
               <span class="${fwSemi}">₹${m.baseExclTax.toFixed(2)}</span>
@@ -5569,7 +5571,8 @@
         return;
       }
 
-      const existingIndex = records.findIndex(r => r.invoiceNo === data.invoiceNo);
+      const targetFy = getFinancialYear(data.invoiceDate || data.checkIn);
+      const existingIndex = records.findIndex(r => r.invoiceNo === data.invoiceNo && getFinancialYear(r.invoiceDate || r.checkIn) === targetFy);
       if (existingIndex >= 0) {
         records[existingIndex] = data;
       } else {
@@ -5810,10 +5813,12 @@
       renderRecordsTable();
     }
 
-    function deleteRecord(invoiceNo, event) {
+    function deleteRecord(invoiceNo, fy, event) {
+      if (fy && typeof fy === 'object') { event = fy; fy = ''; }
       event.stopPropagation();
-      if (!confirm(`Delete record for Invoice #${invoiceNo}?`)) return;
-      records = records.filter(r => r.invoiceNo !== invoiceNo);
+      const label = fy ? `Invoice #${invoiceNo} (${fy})` : `Invoice #${invoiceNo}`;
+      if (!confirm(`Delete record for ${label}?`)) return;
+      records = records.filter(r => !(r.invoiceNo === invoiceNo && (!fy || getFinancialYear(r.invoiceDate || r.checkIn) === fy)));
       saveRecordsToStorage();
 
       // Revert any linked room booking entry back to pre-invoice state
@@ -6039,7 +6044,7 @@
           <td class="py-2 px-2.5 text-right">₹${m.srvWithTax.toFixed(0)}</td>
           <td class="py-2 px-2.5 text-right font-bold text-slate-900">₹${m.netPayable.toFixed(2)}</td>
           <td class="py-2 px-2.5 text-center">
-            <button onclick="deleteRecord('${escapeHtml(rec.invoiceNo)}', event)" class="text-rose-600 hover:bg-rose-100 px-2 py-0.5 rounded font-bold">✕</button>
+            <button onclick="deleteRecord('${escapeHtml(rec.invoiceNo)}', '${escapeHtml(getFinancialYear(rec.invoiceDate || rec.checkIn))}', event)" class="text-rose-600 hover:bg-rose-100 px-2 py-0.5 rounded font-bold">✕</button>
           </td>
         `;
         tbody.appendChild(tr);
