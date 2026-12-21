@@ -5220,9 +5220,9 @@
             </div>
           </div>
           ${hasBankQr ? `
-          <div class="shrink-0 flex flex-col items-center bg-white border border-slate-300 rounded p-1">
-            <img src="${settings.bankQr}" alt="Payment QR" style="width:68px;height:68px;object-fit:contain;image-rendering:crisp-edges;" />
-            <span class="text-[8.5px] ${fw} text-slate-700 mt-0.5 tracking-wide uppercase">Scan &amp; Pay</span>
+          <div class="shrink-0 flex flex-col items-center justify-center bg-white border border-slate-300 rounded p-0.5 overflow-hidden">
+            <img src="${settings.bankQr}" alt="Payment QR" style="width:136px;height:136px;object-fit:contain;image-rendering:crisp-edges;display:block;" />
+            <span class="text-[9px] ${fw} text-slate-800 pt-0.5 pb-0.5 tracking-wide uppercase leading-none">Scan &amp; Pay</span>
           </div>
           ` : ''}
         </div>
