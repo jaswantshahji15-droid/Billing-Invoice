@@ -3674,17 +3674,26 @@
       return `FY ${startYear}-${endShort}`;
     }
 
+    function getFyShortCode(fyStr) {
+      // Converts "FY 2026-27" -> "26-27"
+      const m = String(fyStr || '').match(/(\d{4})-(\d{2})/);
+      if (m) return `${m[1].slice(2)}-${m[2]}`;
+      return '26-27';
+    }
+
     function getNextInvoiceNo(dateStr) {
       const targetDate = dateStr || document.getElementById('invoiceDate')?.value || new Date().toISOString().split('T')[0];
       const targetFy = getFinancialYear(targetDate);
+      const fyShort = getFyShortCode(targetFy);
       const fyRecords = records.filter(r => getFinancialYear(r.invoiceDate || r.checkIn) === targetFy);
-      if (fyRecords.length === 0) return '0001';
+      if (fyRecords.length === 0) return `GV/${fyShort}/0001`;
       let maxNum = 0;
       fyRecords.forEach(r => {
-        const n = parseInt(r.invoiceNo, 10);
+        const match = String(r.invoiceNo || '').trim().match(/(\d+)$/);
+        const n = match ? parseInt(match[1], 10) : NaN;
         if (!isNaN(n) && n > maxNum) maxNum = n;
       });
-      return String(maxNum + 1).padStart(4, '0');
+      return `GV/${fyShort}/${String(maxNum + 1).padStart(4, '0')}`;
     }
 
     function onInvoiceDateChange() {
