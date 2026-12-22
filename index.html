@@ -332,7 +332,13 @@
               </select>
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700">ID Number</label>
+              <div class="flex items-center justify-between gap-2">
+                <label class="text-xs font-semibold text-slate-700">ID Number</label>
+                <label class="inline-flex items-center gap-1 text-[10px] font-bold text-indigo-800 cursor-pointer" title="Uncheck to hide ID line on invoice">
+                  <input type="checkbox" id="showIdOnBill" checked onchange="updateLivePreview()" class="accent-indigo-600" />
+                  Show on Bill
+                </label>
+              </div>
               <input type="text" id="idNo" oninput="updateLivePreview()" placeholder="XXXX XXXX 2211"
                 class="mt-1 w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-sm focus:border-slate-500 focus:outline-none" />
             </div>
@@ -457,18 +463,23 @@
                       class="w-full rounded border border-rose-300 bg-white px-2.5 py-1.5 text-xs"></textarea>
                   </div>
                   <div class="sm:col-span-5 space-y-2">
-                    <div class="grid grid-cols-2 gap-2">
+                    <div class="grid grid-cols-3 gap-1.5">
                       <div>
-                        <label class="block text-[11px] font-bold text-rose-900">Cancellation Amt (₹)</label>
+                        <label class="block text-[11px] font-bold text-rose-900">Cancellation Amt</label>
                         <input type="number" step="0.01" min="0" id="cancelAmount" value="0" oninput="recalculateAll()"
                           class="mt-1 w-full rounded border border-rose-300 bg-white px-2 py-1.5 text-xs font-bold text-right" />
                       </div>
                       <div>
+                        <label class="block text-[11px] font-bold text-rose-900">Qty / Nights</label>
+                        <input type="text" id="cancelQty" value="-" placeholder="- / 1 / custom" oninput="updateLivePreview()"
+                          class="mt-1 w-full rounded border border-rose-300 bg-white px-2 py-1.5 text-xs font-bold text-center" />
+                      </div>
+                      <div>
                         <label class="block text-[11px] font-bold text-rose-900">GST Mode</label>
                         <select id="cancelGstMode" onchange="recalculateAll()"
-                          class="mt-1 w-full rounded border border-rose-300 bg-white px-2 py-1.5 text-xs font-semibold">
-                          <option value="exclusive">+ Add GST (Excl.)</option>
-                          <option value="inclusive">- Less GST (Incl.)</option>
+                          class="mt-1 w-full rounded border border-rose-300 bg-white px-1.5 py-1.5 text-[11px] font-semibold">
+                          <option value="exclusive">+ Add GST</option>
+                          <option value="inclusive">- Less GST</option>
                         </select>
                       </div>
                     </div>
@@ -3811,6 +3822,8 @@
       if (document.getElementById('showRoomTariffOnBill')) document.getElementById('showRoomTariffOnBill').checked = true;
       if (document.getElementById('showStayDatesOnBill')) document.getElementById('showStayDatesOnBill').checked = true;
       if (document.getElementById('cancelNarration')) document.getElementById('cancelNarration').value = '';
+      if (document.getElementById('showIdOnBill')) document.getElementById('showIdOnBill').checked = true;
+      if (document.getElementById('cancelQty')) document.getElementById('cancelQty').value = '-';
       if (document.getElementById('cancelAmount')) document.getElementById('cancelAmount').value = 0;
       if (document.getElementById('cancelGstMode')) document.getElementById('cancelGstMode').value = 'exclusive';
       if (document.getElementById('cancelCgstPct')) document.getElementById('cancelCgstPct').value = 0;
@@ -3895,6 +3908,8 @@
       if (document.getElementById('showRoomTariffOnBill')) document.getElementById('showRoomTariffOnBill').checked = rec.showRoomTariffOnBill !== false;
       if (document.getElementById('showStayDatesOnBill')) document.getElementById('showStayDatesOnBill').checked = rec.showStayDatesOnBill !== false;
       if (document.getElementById('cancelNarration')) document.getElementById('cancelNarration').value = rec.cancelNarration || '';
+      if (document.getElementById('showIdOnBill')) document.getElementById('showIdOnBill').checked = rec.showIdOnBill !== false;
+      if (document.getElementById('cancelQty')) document.getElementById('cancelQty').value = rec.cancelQty !== undefined ? rec.cancelQty : '-';
       if (document.getElementById('cancelAmount')) document.getElementById('cancelAmount').value = rec.cancelAmount || 0;
       if (document.getElementById('cancelGstMode')) document.getElementById('cancelGstMode').value = rec.cancelGstMode === 'inclusive' ? 'inclusive' : 'exclusive';
       if (document.getElementById('cancelCgstPct')) document.getElementById('cancelCgstPct').value = rec.cancelCgstPct || 0;
@@ -4752,6 +4767,8 @@
         showStayDatesOnBill: document.getElementById('showStayDatesOnBill') ? document.getElementById('showStayDatesOnBill').checked : true,
         cancelNarration: document.getElementById('cancelNarration') ? document.getElementById('cancelNarration').value : '',
         cancelAmount: document.getElementById('cancelAmount') ? (parseFloat(document.getElementById('cancelAmount').value) || 0) : 0,
+        showIdOnBill: document.getElementById('showIdOnBill') ? document.getElementById('showIdOnBill').checked : true,
+        cancelQty: document.getElementById('cancelQty') ? document.getElementById('cancelQty').value : '-',
         cancelGstMode: document.getElementById('cancelGstMode') ? document.getElementById('cancelGstMode').value : 'exclusive',
         cancelCgstPct: document.getElementById('cancelCgstPct') ? (parseFloat(document.getElementById('cancelCgstPct').value) || 0) : 0,
         cancelSgstPct: document.getElementById('cancelSgstPct') ? (parseFloat(document.getElementById('cancelSgstPct').value) || 0) : 0
@@ -5335,7 +5352,7 @@
           html: `
             <tr style="font-weight:${fwVal};${srvCss}">
               <td class="py-1 px-2.5" style="font-weight:${fwVal};${srvCss}">Booking Cancellation Charges${narrLines}</td>
-              <td class="py-1 px-2.5 text-center" style="font-weight:${fwSubVal};${srvCss}">1</td>
+              <td class="py-1 px-2.5 text-center" style="font-weight:${fwSubVal};${srvCss}">${escapeHtml(d.cancelQty !== undefined ? d.cancelQty : '-')}</td>
               <td class="py-1 px-2.5 text-right" style="font-weight:${fwSubVal};${srvCss}">${m.cancelSub.toFixed(2)}</td>
               <td class="py-1 px-2.5 text-right" style="font-weight:${fwVal};${srvCss}">${m.cancelSub.toFixed(2)}</td>
             </tr>
@@ -5661,7 +5678,7 @@
                 <p class="${fw} text-xs">${escapeHtml(d.customerName || 'Guest Name')}</p>
                 <p class="${fwMed} opacity-90">${escapeHtml(d.address || '-')}</p>
                 <p class="${fwMed} opacity-90">Mobile: <span class="${fwSemi}">${escapeHtml(d.mobileNo || '-')}</span></p>
-                <p class="${fwMed} opacity-90">ID: <span class="${fwSemi}">${escapeHtml(d.idNo ? `${d.idProof} (${d.idNo})` : d.idProof)}</span></p>
+                ${d.showIdOnBill !== false ? `<p class="${fwMed} opacity-90">ID: <span class="${fwSemi}">${escapeHtml(d.idNo ? `${d.idProof} (${d.idNo})` : d.idProof)}</span></p>` : ''}
                 ${(d.panNo && d.panNo.trim()) ? `<p class="${fwMed} opacity-90">PAN Card No: <span class="${fwSemi}">${escapeHtml(d.panNo.trim())}</span></p>` : ''}
               </div>
               ${(m.showRoomTariffOnBill !== false || m.showStayDatesOnBill !== false) ? `
