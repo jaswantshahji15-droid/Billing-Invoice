@@ -572,7 +572,13 @@
                 <p id="discountPctFormHint" class="hidden text-[11px] font-bold text-emerald-700 mt-0.5">Discount: 0%</p>
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-700">Advance Paid (₹)</label>
+                <div class="flex items-center justify-between gap-1">
+                  <label class="text-xs font-semibold text-slate-700">Advance Paid (₹)</label>
+                  <label class="inline-flex items-center gap-1 text-[9.5px] font-bold text-blue-800 cursor-pointer" title="Uncheck = ₹0 hone par bill me Less Advance nahi dikhega">
+                    <input type="checkbox" id="showZeroAdvanceOnBill" onchange="updateLivePreview()" class="accent-blue-600" />
+                    Show if ₹0
+                  </label>
+                </div>
                 <input type="number" step="0.01" id="advanceAmt" value="0" oninput="recalculateAll()"
                   class="mt-1 w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-sm" />
               </div>
@@ -585,6 +591,17 @@
                 <span class="text-[11px] font-bold text-emerald-800 uppercase">Net Payable</span>
                 <span class="text-base font-extrabold text-emerald-900">₹<span id="netPayableFormDisplay">0.00</span></span>
                 <span id="excessAdvanceFormHint" class="hidden text-[10px] font-bold text-blue-700 mt-0.5">Refund Due: ₹0.00</span>
+              </div>
+            </div>
+            <div class="bg-slate-50 border border-slate-300 rounded-lg p-2.5 space-y-1.5 text-[11px]">
+              <div class="font-extrabold uppercase tracking-wider text-slate-700 text-[10px]">Bill Summary Show / Hide Options (On / Off)</div>
+              <div class="flex flex-wrap gap-x-4 gap-y-1.5 font-semibold text-slate-800">
+                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="showWithoutGstOnBill" checked onchange="updateLivePreview()" class="accent-indigo-600" /> Show "Without GST" Lines</label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="showRoomSummaryOnBill" checked onchange="updateLivePreview()" class="accent-indigo-600" /> Room Summary</label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="showFoodSummaryOnBill" checked onchange="updateLivePreview()" class="accent-indigo-600" /> Food Summary</label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="showServiceSummaryOnBill" checked onchange="updateLivePreview()" class="accent-indigo-600" /> Extra Services Summary</label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="showCancelSummaryOnBill" checked onchange="updateLivePreview()" class="accent-indigo-600" /> Cancellation Summary</label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer text-amber-900 font-bold"><input type="checkbox" id="showOnlyGstOnBill" onchange="updateLivePreview()" class="accent-amber-600" /> Show Only CGST / SGST</label>
               </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-blue-50/60 border border-blue-200 rounded-lg p-2.5 text-xs">
@@ -3823,6 +3840,13 @@
       if (document.getElementById('showStayDatesOnBill')) document.getElementById('showStayDatesOnBill').checked = true;
       if (document.getElementById('cancelNarration')) document.getElementById('cancelNarration').value = '';
       if (document.getElementById('showIdOnBill')) document.getElementById('showIdOnBill').checked = true;
+      if (document.getElementById('showZeroAdvanceOnBill')) document.getElementById('showZeroAdvanceOnBill').checked = false;
+      if (document.getElementById('showWithoutGstOnBill')) document.getElementById('showWithoutGstOnBill').checked = true;
+      if (document.getElementById('showRoomSummaryOnBill')) document.getElementById('showRoomSummaryOnBill').checked = true;
+      if (document.getElementById('showFoodSummaryOnBill')) document.getElementById('showFoodSummaryOnBill').checked = true;
+      if (document.getElementById('showServiceSummaryOnBill')) document.getElementById('showServiceSummaryOnBill').checked = true;
+      if (document.getElementById('showCancelSummaryOnBill')) document.getElementById('showCancelSummaryOnBill').checked = true;
+      if (document.getElementById('showOnlyGstOnBill')) document.getElementById('showOnlyGstOnBill').checked = false;
       if (document.getElementById('cancelQty')) document.getElementById('cancelQty').value = '-';
       if (document.getElementById('cancelAmount')) document.getElementById('cancelAmount').value = 0;
       if (document.getElementById('cancelGstMode')) document.getElementById('cancelGstMode').value = 'exclusive';
@@ -3909,6 +3933,13 @@
       if (document.getElementById('showStayDatesOnBill')) document.getElementById('showStayDatesOnBill').checked = rec.showStayDatesOnBill !== false;
       if (document.getElementById('cancelNarration')) document.getElementById('cancelNarration').value = rec.cancelNarration || '';
       if (document.getElementById('showIdOnBill')) document.getElementById('showIdOnBill').checked = rec.showIdOnBill !== false;
+      if (document.getElementById('showZeroAdvanceOnBill')) document.getElementById('showZeroAdvanceOnBill').checked = Boolean(rec.showZeroAdvanceOnBill);
+      if (document.getElementById('showWithoutGstOnBill')) document.getElementById('showWithoutGstOnBill').checked = rec.showWithoutGstOnBill !== false;
+      if (document.getElementById('showRoomSummaryOnBill')) document.getElementById('showRoomSummaryOnBill').checked = rec.showRoomSummaryOnBill !== false;
+      if (document.getElementById('showFoodSummaryOnBill')) document.getElementById('showFoodSummaryOnBill').checked = rec.showFoodSummaryOnBill !== false;
+      if (document.getElementById('showServiceSummaryOnBill')) document.getElementById('showServiceSummaryOnBill').checked = rec.showServiceSummaryOnBill !== false;
+      if (document.getElementById('showCancelSummaryOnBill')) document.getElementById('showCancelSummaryOnBill').checked = rec.showCancelSummaryOnBill !== false;
+      if (document.getElementById('showOnlyGstOnBill')) document.getElementById('showOnlyGstOnBill').checked = Boolean(rec.showOnlyGstOnBill);
       if (document.getElementById('cancelQty')) document.getElementById('cancelQty').value = rec.cancelQty !== undefined ? rec.cancelQty : '-';
       if (document.getElementById('cancelAmount')) document.getElementById('cancelAmount').value = rec.cancelAmount || 0;
       if (document.getElementById('cancelGstMode')) document.getElementById('cancelGstMode').value = rec.cancelGstMode === 'inclusive' ? 'inclusive' : 'exclusive';
@@ -4768,6 +4799,13 @@
         cancelNarration: document.getElementById('cancelNarration') ? document.getElementById('cancelNarration').value : '',
         cancelAmount: document.getElementById('cancelAmount') ? (parseFloat(document.getElementById('cancelAmount').value) || 0) : 0,
         showIdOnBill: document.getElementById('showIdOnBill') ? document.getElementById('showIdOnBill').checked : true,
+        showZeroAdvanceOnBill: document.getElementById('showZeroAdvanceOnBill') ? document.getElementById('showZeroAdvanceOnBill').checked : false,
+        showWithoutGstOnBill: document.getElementById('showWithoutGstOnBill') ? document.getElementById('showWithoutGstOnBill').checked : true,
+        showRoomSummaryOnBill: document.getElementById('showRoomSummaryOnBill') ? document.getElementById('showRoomSummaryOnBill').checked : true,
+        showFoodSummaryOnBill: document.getElementById('showFoodSummaryOnBill') ? document.getElementById('showFoodSummaryOnBill').checked : true,
+        showServiceSummaryOnBill: document.getElementById('showServiceSummaryOnBill') ? document.getElementById('showServiceSummaryOnBill').checked : true,
+        showCancelSummaryOnBill: document.getElementById('showCancelSummaryOnBill') ? document.getElementById('showCancelSummaryOnBill').checked : true,
+        showOnlyGstOnBill: document.getElementById('showOnlyGstOnBill') ? document.getElementById('showOnlyGstOnBill').checked : false,
         cancelQty: document.getElementById('cancelQty') ? document.getElementById('cancelQty').value : '-',
         cancelGstMode: document.getElementById('cancelGstMode') ? document.getElementById('cancelGstMode').value : 'exclusive',
         cancelCgstPct: document.getElementById('cancelCgstPct') ? (parseFloat(document.getElementById('cancelCgstPct').value) || 0) : 0,
@@ -5499,121 +5537,129 @@
       ` : '';
 
 
+      const _swWithout = d.showWithoutGstOnBill !== false;
+      const _swOnlyGst = Boolean(d.showOnlyGstOnBill);
+      const _swRoomSum = d.showRoomSummaryOnBill !== false;
+      const _swFoodSum = d.showFoodSummaryOnBill !== false;
+      const _swSrvSum = d.showServiceSummaryOnBill !== false;
+      const _swCancelSum = d.showCancelSummaryOnBill !== false;
+      const _swAdvLine = m.advance > 0 || Boolean(d.showZeroAdvanceOnBill);
+
       const summarySectionHtml = isLastPage ? `
-        <div class="hms-summary-keep-together mt-2 pt-1.5 border-t border-slate-300 flex flex-col sm:flex-row items-start justify-between gap-4 text-[10.5px] leading-tight">
+        <div class="hms-summary-keep-together mt-2 pt-1.5 border-t border-slate-300 flex flex-col sm:flex-row items-start justify-between gap-3 text-[10.5px] leading-tight">
           <div class="w-full sm:flex-1 min-w-0">
             ${bankSectionHtml}
           </div>
-          <div class="w-full sm:w-[44%] min-w-[265px] shrink-0 space-y-0.5">
-            ${m.showRoomTariffOnBill !== false ? `
-            <div class="flex justify-between" style="${roomCss}">
-              <span>Total Room Charges (Without GST):</span>
-              <span class="${fwSemi}">₹${m.baseExclTax.toFixed(2)}</span>
+          <div class="w-full sm:w-auto min-w-[225px] max-w-[320px] ml-auto shrink-0 space-y-0.5">
+            ${(m.showRoomTariffOnBill !== false && _swRoomSum) ? `
+            ${(!_swOnlyGst && _swWithout) ? `<div class="flex justify-end gap-3" style="${roomCss}">
+              <span class="text-right">Total Room Charges (Without GST):</span>
+              <span class="${fwSemi} w-[84px] text-right tabular-nums">₹${m.baseExclTax.toFixed(2)}</span>
+            </div>` : ''}
+            <div class="flex justify-end gap-3" style="${cgstCss}">
+              <span class="text-right">Room CGST (${m.cgstPct}%):</span>
+              <span class="${fwSemi} w-[84px] text-right tabular-nums">₹${m.cgstAmt.toFixed(2)}</span>
             </div>
-            <div class="flex justify-between" style="${cgstCss}">
-              <span>Room CGST (${m.cgstPct}%):</span>
-              <span class="${fwSemi}">₹${m.cgstAmt.toFixed(2)}</span>
+            <div class="flex justify-end gap-3" style="${sgstCss}">
+              <span class="text-right">Room SGST (${m.sgstPct}%):</span>
+              <span class="${fwSemi} w-[84px] text-right tabular-nums">₹${m.sgstAmt.toFixed(2)}</span>
             </div>
-            <div class="flex justify-between" style="${sgstCss}">
-              <span>Room SGST (${m.sgstPct}%):</span>
-              <span class="${fwSemi}">₹${m.sgstAmt.toFixed(2)}</span>
+            <div class="flex justify-end gap-3" style="${totalsCss}">
+              <span class="text-right">Total Room GST:</span>
+              <span class="${fwSemi} w-[84px] text-right tabular-nums">₹${m.totalRoomTax.toFixed(2)}</span>
             </div>
-            <div class="flex justify-between" style="${totalsCss}">
-              <span>Total Room GST:</span>
-              <span class="${fwSemi}">₹${m.totalRoomTax.toFixed(2)}</span>
-            </div>
-            <div class="flex justify-between ${fw} border-t border-slate-200 pt-0.5" style="${roomCss}">
-              <span>Total Room Charges (With GST):</span>
-              <span>₹${m.totalRoomIncl.toFixed(2)}</span>
-            </div>
+            ${!_swOnlyGst ? `<div class="flex justify-end gap-3 ${fw} border-t border-slate-200 pt-0.5" style="${roomCss}">
+              <span class="text-right">Total Room Charges (With GST):</span>
+              <span class="w-[84px] text-right tabular-nums">₹${m.totalRoomIncl.toFixed(2)}</span>
+            </div>` : ''}
             ` : ''}
 
-            ${(m.foodSub > 0 || m.foodTax > 0) ? `
-            <div class="flex justify-between border-t border-slate-200 pt-0.5 mt-0.5" style="${foodCss}">
-              <span>Food Without Tax:</span>
-              <span class="${fwSemi}">₹${m.foodSub.toFixed(2)}</span>
+            ${((m.foodSub > 0 || m.foodTax > 0) && _swFoodSum) ? `
+            ${(!_swOnlyGst && _swWithout) ? `<div class="flex justify-end gap-3 border-t border-slate-200 pt-0.5 mt-0.5" style="${foodCss}">
+              <span class="text-right">Food Without Tax:</span>
+              <span class="${fwSemi} w-[84px] text-right tabular-nums">₹${m.foodSub.toFixed(2)}</span>
+            </div>` : ''}
+            <div class="flex justify-end gap-3" style="${cgstCss}">
+              <span class="text-right">Food CGST (${m.foodCgstPct}%):</span>
+              <span class="${fwSemi} w-[84px] text-right tabular-nums">₹${m.foodCgstAmt.toFixed(2)}</span>
             </div>
-            <div class="flex justify-between" style="${cgstCss}">
-              <span>Food CGST (${m.foodCgstPct}%):</span>
-              <span class="${fwSemi}">₹${m.foodCgstAmt.toFixed(2)}</span>
+            <div class="flex justify-end gap-3" style="${sgstCss}">
+              <span class="text-right">Food SGST (${m.foodSgstPct}%):</span>
+              <span class="${fwSemi} w-[84px] text-right tabular-nums">₹${m.foodSgstAmt.toFixed(2)}</span>
             </div>
-            <div class="flex justify-between" style="${sgstCss}">
-              <span>Food SGST (${m.foodSgstPct}%):</span>
-              <span class="${fwSemi}">₹${m.foodSgstAmt.toFixed(2)}</span>
+            <div class="flex justify-end gap-3" style="${foodCss}">
+              <span class="text-right">Total Food GST:</span>
+              <span class="${fwSemi} w-[84px] text-right tabular-nums">₹${m.foodTax.toFixed(2)}</span>
             </div>
-            <div class="flex justify-between" style="${foodCss}">
-              <span>Total Food GST:</span>
-              <span class="${fwSemi}">₹${m.foodTax.toFixed(2)}</span>
-            </div>
-            <div class="flex justify-between ${fw} border-t border-slate-200 pt-0.5" style="${foodCss}">
-              <span>Food Total (With GST):</span>
-              <span>₹${m.foodWithTax.toFixed(2)}</span>
-            </div>
+            ${!_swOnlyGst ? `<div class="flex justify-end gap-3 ${fw} border-t border-slate-200 pt-0.5" style="${foodCss}">
+              <span class="text-right">Food Total (With GST):</span>
+              <span class="w-[84px] text-right tabular-nums">₹${m.foodWithTax.toFixed(2)}</span>
+            </div>` : ''}
             ` : ''}
 
-            ${(m.srvSub > 0 || m.srvTax > 0) ? `
-            <div class="flex justify-between border-t border-slate-200 pt-0.5 mt-0.5" style="${srvCss}">
-              <span>Extra Services (Without GST):</span>
-              <span class="${fwSemi}">₹${m.srvSub.toFixed(2)}</span>
-            </div>
+            ${((m.srvSub > 0 || m.srvTax > 0) && _swSrvSum) ? `
+            ${(!_swOnlyGst && _swWithout) ? `<div class="flex justify-end gap-3 border-t border-slate-200 pt-0.5 mt-0.5" style="${srvCss}">
+              <span class="text-right">Extra Services (Without GST):</span>
+              <span class="${fwSemi} w-[84px] text-right tabular-nums">₹${m.srvSub.toFixed(2)}</span>
+            </div>` : ''}
             ${hasSrvGst ? `
-            <div class="flex justify-between" style="${cgstCss}">
-              <span>Services CGST (${m.srvCgstPct}%):</span>
-              <span class="${fwSemi}">₹${m.srvCgstAmt.toFixed(2)}</span>
+            <div class="flex justify-end gap-3" style="${cgstCss}">
+              <span class="text-right">Services CGST (${m.srvCgstPct}%):</span>
+              <span class="${fwSemi} w-[84px] text-right tabular-nums">₹${m.srvCgstAmt.toFixed(2)}</span>
             </div>
-            <div class="flex justify-between" style="${sgstCss}">
-              <span>Services SGST (${m.srvSgstPct}%):</span>
-              <span class="${fwSemi}">₹${m.srvSgstAmt.toFixed(2)}</span>
+            <div class="flex justify-end gap-3" style="${sgstCss}">
+              <span class="text-right">Services SGST (${m.srvSgstPct}%):</span>
+              <span class="${fwSemi} w-[84px] text-right tabular-nums">₹${m.srvSgstAmt.toFixed(2)}</span>
             </div>
-            <div class="flex justify-between" style="${srvCss}">
-              <span>Total Services GST:</span>
-              <span class="${fwSemi}">₹${m.srvTax.toFixed(2)}</span>
+            <div class="flex justify-end gap-3" style="${srvCss}">
+              <span class="text-right">Total Services GST:</span>
+              <span class="${fwSemi} w-[84px] text-right tabular-nums">₹${m.srvTax.toFixed(2)}</span>
             </div>
             ` : ''}
-            <div class="flex justify-between ${fw} border-t border-slate-200 pt-0.5" style="${srvCss}">
-              <span>Extra Services Total (${hasSrvGst ? 'With GST' : 'Without GST'}):</span>
-              <span>₹${m.srvWithTax.toFixed(2)}</span>
-            </div>
+            ${!_swOnlyGst ? `<div class="flex justify-end gap-3 ${fw} border-t border-slate-200 pt-0.5" style="${srvCss}">
+              <span class="text-right">Extra Services Total (${hasSrvGst ? 'With GST' : 'Without GST'}):</span>
+              <span class="w-[84px] text-right tabular-nums">₹${m.srvWithTax.toFixed(2)}</span>
+            </div>` : ''}
             ` : ''}
 
-            ${(m.cancelEnabled && m.cancelWithTax > 0) ? `
-            <div class="flex justify-between border-t border-slate-200 pt-0.5 mt-0.5" style="${srvCss}">
-              <span>Cancellation Charges (Without GST):</span>
-              <span class="${fwSemi}">₹${m.cancelSub.toFixed(2)}</span>
-            </div>
+            ${((m.cancelEnabled && m.cancelWithTax > 0) && _swCancelSum) ? `
+            ${(!_swOnlyGst && _swWithout) ? `<div class="flex justify-end gap-3 border-t border-slate-200 pt-0.5 mt-0.5" style="${srvCss}">
+              <span class="text-right">Cancellation Charges (Without GST):</span>
+              <span class="${fwSemi} w-[84px] text-right tabular-nums">₹${m.cancelSub.toFixed(2)}</span>
+            </div>` : ''}
             ${m.cancelTax > 0 ? `
-            <div class="flex justify-between" style="${cgstCss}">
-              <span>Cancellation CGST (${m.cancelCgstPct}%):</span>
-              <span class="${fwSemi}">₹${m.cancelCgstAmt.toFixed(2)}</span>
+            <div class="flex justify-end gap-3" style="${cgstCss}">
+              <span class="text-right">Cancellation CGST (${m.cancelCgstPct}%):</span>
+              <span class="${fwSemi} w-[84px] text-right tabular-nums">₹${m.cancelCgstAmt.toFixed(2)}</span>
             </div>
-            <div class="flex justify-between" style="${sgstCss}">
-              <span>Cancellation SGST (${m.cancelSgstPct}%):</span>
-              <span class="${fwSemi}">₹${m.cancelSgstAmt.toFixed(2)}</span>
+            <div class="flex justify-end gap-3" style="${sgstCss}">
+              <span class="text-right">Cancellation SGST (${m.cancelSgstPct}%):</span>
+              <span class="${fwSemi} w-[84px] text-right tabular-nums">₹${m.cancelSgstAmt.toFixed(2)}</span>
             </div>
-            <div class="flex justify-between" style="${srvCss}">
-              <span>Total Cancellation GST:</span>
-              <span class="${fwSemi}">₹${m.cancelTax.toFixed(2)}</span>
+            <div class="flex justify-end gap-3" style="${srvCss}">
+              <span class="text-right">Total Cancellation GST:</span>
+              <span class="${fwSemi} w-[84px] text-right tabular-nums">₹${m.cancelTax.toFixed(2)}</span>
             </div>
             ` : ''}
-            <div class="flex justify-between ${fw} border-t border-slate-200 pt-0.5" style="${srvCss}">
-              <span>Cancellation Total (${m.cancelTax > 0 ? 'With GST' : 'Without GST'}):</span>
-              <span>₹${m.cancelWithTax.toFixed(2)}</span>
-            </div>
+            ${!_swOnlyGst ? `<div class="flex justify-end gap-3 ${fw} border-t border-slate-200 pt-0.5" style="${srvCss}">
+              <span class="text-right">Cancellation Total (${m.cancelTax > 0 ? 'With GST' : 'Without GST'}):</span>
+              <span class="w-[84px] text-right tabular-nums">₹${m.cancelWithTax.toFixed(2)}</span>
+            </div>` : ''}
             ` : ''}
 
             ${discountRowHtml}
-            <div class="flex justify-between ${fw} border-t border-slate-300 pt-0.5 mt-0.5" style="${totalsCss}">
-              <span>Grand Total (${[m.showRoomTariffOnBill !== false ? 'Room' : '', (m.foodSub > 0 || m.foodTax > 0) ? 'Food' : '', (m.srvSub > 0 || m.srvTax > 0) ? 'Services' : '', (m.cancelEnabled && m.cancelWithTax > 0) ? 'Cancellation' : ''].filter(Boolean).join(' + ') || 'Total'}):</span>
-              <span>₹${m.netBillAfterDiscount.toFixed(2)}</span>
+            <div class="flex justify-end gap-3 ${fw} border-t border-slate-300 pt-0.5 mt-0.5" style="${totalsCss}">
+              <span class="text-right">Grand Total (${[m.showRoomTariffOnBill !== false ? 'Room' : '', (m.foodSub > 0 || m.foodTax > 0) ? 'Food' : '', (m.srvSub > 0 || m.srvTax > 0) ? 'Services' : '', (m.cancelEnabled && m.cancelWithTax > 0) ? 'Cancellation' : ''].filter(Boolean).join(' + ') || 'Total'}):</span>
+              <span class="w-[84px] text-right tabular-nums">₹${m.netBillAfterDiscount.toFixed(2)}</span>
             </div>
-            <div class="flex justify-between text-blue-700 ${fwSemi}">
-              <span>Less: Advance Paid:</span>
-              <span>- ₹${m.advance.toFixed(2)}</span>
-            </div>
+            ${_swAdvLine ? `<div class="flex justify-end gap-3 text-blue-700 ${fwSemi}">
+              <span class="text-right">Less: Advance Paid:</span>
+              <span class="w-[84px] text-right tabular-nums">- ₹${m.advance.toFixed(2)}</span>
+            </div>` : ''}
             ${m.roundOff !== 0 ? `
-            <div class="flex justify-between text-slate-600">
-              <span>Round Off (Total Bill):</span>
-              <span>${m.roundOff > 0 ? `+ ₹${m.roundOff.toFixed(2)}` : `- ₹${Math.abs(m.roundOff).toFixed(2)}`}</span>
+            <div class="flex justify-end gap-3 text-slate-600">
+              <span class="text-right">Round Off (Total Bill):</span>
+              <span class="w-[84px] text-right tabular-nums">${m.roundOff > 0 ? `+ ₹${m.roundOff.toFixed(2)}` : `- ₹${Math.abs(m.roundOff).toFixed(2)}`}</span>
             </div>
             ` : ''}
             ${m.refundDue > 0 ? `
@@ -5622,9 +5668,9 @@
               <span>₹${m.refundDue.toFixed(2)}</span>
             </div>
             ` : ''}
-            <div class="flex justify-between text-xs px-2 py-1 ${fw} bg-amber-100 rounded border border-amber-300" style="${totalsCss}">
-              <span>Total Payable Amount:</span>
-              <span>₹${m.netPayable.toFixed(2)}</span>
+            <div class="flex justify-end gap-3 text-xs px-2 py-1 ${fw} bg-amber-100 rounded border border-amber-300" style="${totalsCss}">
+              <span class="text-right">Total Payable Amount:</span>
+              <span class="w-[84px] text-right tabular-nums">₹${m.netPayable.toFixed(2)}</span>
             </div>
             <div class="bg-slate-50 border border-slate-200 rounded px-2 py-0.5 text-[10px] text-slate-700">
               <span class="${fwSemi} text-slate-600">Total Payable Amount: </span>
