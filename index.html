@@ -429,6 +429,78 @@
             </div>
           </div>
 
+          <!-- Booking Cancellation Charges (Optional) -->
+          <div class="border-t pt-3 space-y-2">
+            <div class="bg-rose-50/70 border border-rose-200 rounded-lg p-3 space-y-2.5 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label class="inline-flex items-center gap-2 font-extrabold uppercase tracking-wider text-rose-900 cursor-pointer">
+                  <input type="checkbox" id="cancelEnabled" onchange="onCancelToggleChange()" class="w-4 h-4 accent-rose-600" />
+                  Booking Cancellation Charges (Optional)
+                </label>
+                <div class="flex flex-wrap items-center gap-3 text-[11px] font-semibold text-slate-800">
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                    <input type="checkbox" id="showRoomTariffOnBill" checked onchange="recalculateAll()" class="accent-indigo-600" />
+                    Show Room Tariff on Bill
+                  </label>
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                    <input type="checkbox" id="showStayDatesOnBill" checked onchange="recalculateAll()" class="accent-indigo-600" />
+                    Show Check-In / Out Dates
+                  </label>
+                </div>
+              </div>
+
+              <div id="cancel-fields-body" class="hidden space-y-2.5 pt-2 border-t border-rose-200">
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-start">
+                  <div class="sm:col-span-7">
+                    <label class="block text-[11px] font-bold text-rose-900 mb-1">Narration (1, 2, 3, 4 alag-alag lines me likhein)</label>
+                    <textarea id="cancelNarration" rows="3" oninput="updateLivePreview()" placeholder="Line 1: Cancellation of Booking dated 09-12-2026&#10;Line 2: As per 48-hr cancellation policy&#10;Line 3: Refundable balance adjusted"
+                      class="w-full rounded border border-rose-300 bg-white px-2.5 py-1.5 text-xs"></textarea>
+                  </div>
+                  <div class="sm:col-span-5 space-y-2">
+                    <div class="grid grid-cols-2 gap-2">
+                      <div>
+                        <label class="block text-[11px] font-bold text-rose-900">Cancellation Amt (₹)</label>
+                        <input type="number" step="0.01" min="0" id="cancelAmount" value="0" oninput="recalculateAll()"
+                          class="mt-1 w-full rounded border border-rose-300 bg-white px-2 py-1.5 text-xs font-bold text-right" />
+                      </div>
+                      <div>
+                        <label class="block text-[11px] font-bold text-rose-900">GST Mode</label>
+                        <select id="cancelGstMode" onchange="recalculateAll()"
+                          class="mt-1 w-full rounded border border-rose-300 bg-white px-2 py-1.5 text-xs font-semibold">
+                          <option value="exclusive">+ Add GST (Excl.)</option>
+                          <option value="inclusive">- Less GST (Incl.)</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1">
+                      <span class="text-[10px] font-bold text-slate-600 mr-1">Quick GST:</span>
+                      <button type="button" onclick="setCancelGstPreset(0)" class="px-2 py-0.5 rounded border border-slate-300 bg-white hover:bg-rose-100 text-[10px] font-bold">0%</button>
+                      <button type="button" onclick="setCancelGstPreset(5)" class="px-2 py-0.5 rounded border border-slate-300 bg-white hover:bg-rose-100 text-[10px] font-bold">5%</button>
+                      <button type="button" onclick="setCancelGstPreset(12)" class="px-2 py-0.5 rounded border border-slate-300 bg-white hover:bg-rose-100 text-[10px] font-bold">12%</button>
+                      <button type="button" onclick="setCancelGstPreset(18)" class="px-2 py-0.5 rounded border border-slate-300 bg-white hover:bg-rose-100 text-[10px] font-bold">18%</button>
+                      <button type="button" onclick="setCancelGstPreset(28)" class="px-2 py-0.5 rounded border border-slate-300 bg-white hover:bg-rose-100 text-[10px] font-bold">28%</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-2 rounded border border-rose-200 text-xs">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <label class="font-semibold text-slate-600">Cancel CGST %:</label>
+                    <input type="number" step="0.01" id="cancelCgstPct" value="0" oninput="recalculateAll()"
+                      class="w-16 rounded border border-slate-300 px-2 py-1 text-xs font-semibold bg-white" />
+                    <label class="font-semibold text-slate-600">SGST %:</label>
+                    <input type="number" step="0.01" id="cancelSgstPct" value="0" oninput="recalculateAll()"
+                      class="w-16 rounded border border-slate-300 px-2 py-1 text-xs font-semibold bg-white" />
+                  </div>
+                  <div class="text-right text-[11px] font-semibold text-rose-900">
+                    <span id="cancel-gst-breakdown">Without Tax: ₹0.00 + CGST (0%): ₹0.00 + SGST (0%): ₹0.00</span>
+                    <span class="block font-extrabold">Cancellation Total (With GST): <span id="cancel-total-display">₹0.00</span></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <!-- Itemized Food Billing -->
           <div class="border-t pt-3 space-y-2">
             <div class="flex items-center justify-between">
@@ -3735,6 +3807,15 @@
       document.getElementById('serviceSgstPct').value = 0;
       document.getElementById('discountAmt').value = 0;
       document.getElementById('advanceAmt').value = 0;
+      if (document.getElementById('cancelEnabled')) document.getElementById('cancelEnabled').checked = false;
+      if (document.getElementById('showRoomTariffOnBill')) document.getElementById('showRoomTariffOnBill').checked = true;
+      if (document.getElementById('showStayDatesOnBill')) document.getElementById('showStayDatesOnBill').checked = true;
+      if (document.getElementById('cancelNarration')) document.getElementById('cancelNarration').value = '';
+      if (document.getElementById('cancelAmount')) document.getElementById('cancelAmount').value = 0;
+      if (document.getElementById('cancelGstMode')) document.getElementById('cancelGstMode').value = 'exclusive';
+      if (document.getElementById('cancelCgstPct')) document.getElementById('cancelCgstPct').value = 0;
+      if (document.getElementById('cancelSgstPct')) document.getElementById('cancelSgstPct').value = 0;
+      if (document.getElementById('cancel-fields-body')) document.getElementById('cancel-fields-body').classList.add('hidden');
       if (document.getElementById('roundOffAmt')) {
         document.getElementById('roundOffAmt').value = '';
         delete document.getElementById('roundOffAmt').dataset.manual;
@@ -3810,6 +3891,15 @@
 
       document.getElementById('discountAmt').value = rec.discountAmt || 0;
       document.getElementById('advanceAmt').value = rec.advanceAmt || 0;
+      if (document.getElementById('cancelEnabled')) document.getElementById('cancelEnabled').checked = Boolean(rec.cancelEnabled);
+      if (document.getElementById('showRoomTariffOnBill')) document.getElementById('showRoomTariffOnBill').checked = rec.showRoomTariffOnBill !== false;
+      if (document.getElementById('showStayDatesOnBill')) document.getElementById('showStayDatesOnBill').checked = rec.showStayDatesOnBill !== false;
+      if (document.getElementById('cancelNarration')) document.getElementById('cancelNarration').value = rec.cancelNarration || '';
+      if (document.getElementById('cancelAmount')) document.getElementById('cancelAmount').value = rec.cancelAmount || 0;
+      if (document.getElementById('cancelGstMode')) document.getElementById('cancelGstMode').value = rec.cancelGstMode === 'inclusive' ? 'inclusive' : 'exclusive';
+      if (document.getElementById('cancelCgstPct')) document.getElementById('cancelCgstPct').value = rec.cancelCgstPct || 0;
+      if (document.getElementById('cancelSgstPct')) document.getElementById('cancelSgstPct').value = rec.cancelSgstPct || 0;
+      if (document.getElementById('cancel-fields-body')) document.getElementById('cancel-fields-body').classList.toggle('hidden', !rec.cancelEnabled);
       if (document.getElementById('roundOffAmt')) {
         if (rec.roundOffAmt !== undefined && rec.roundOffAmt !== null && rec.roundOffAmt !== '') {
           document.getElementById('roundOffAmt').value = rec.roundOffAmt;
@@ -4430,7 +4520,33 @@
       const srvTax = srvCgstAmt + srvSgstAmt;
       const srvWithTax = srvSub + srvTax;
 
-      const grossBeforeDiscount = totalRoomIncl + foodWithTax + srvWithTax;
+      const showRoomTariffOnBill = data.showRoomTariffOnBill !== false;
+      const showStayDatesOnBill = data.showStayDatesOnBill !== false;
+      const cancelEnabled = Boolean(data.cancelEnabled);
+      const cancelNarration = data.cancelNarration || '';
+      const cancelAmountRaw = cancelEnabled ? (parseFloat(data.cancelAmount) || 0) : 0;
+      const cancelGstMode = data.cancelGstMode === 'inclusive' ? 'inclusive' : 'exclusive';
+      const cancelCgstPct = parseFloat(data.cancelCgstPct) || 0;
+      const cancelSgstPct = parseFloat(data.cancelSgstPct) || 0;
+      const cancelGstPct = cancelCgstPct + cancelSgstPct;
+      let cancelSub = 0, cancelCgstAmt = 0, cancelSgstAmt = 0, cancelTax = 0, cancelWithTax = 0;
+      if (cancelEnabled && cancelAmountRaw > 0) {
+        if (cancelGstMode === 'inclusive' && cancelGstPct > 0) {
+          cancelSub = cancelAmountRaw / (1 + cancelGstPct / 100);
+          cancelCgstAmt = cancelSub * (cancelCgstPct / 100);
+          cancelSgstAmt = cancelSub * (cancelSgstPct / 100);
+          cancelTax = cancelCgstAmt + cancelSgstAmt;
+          cancelWithTax = cancelAmountRaw;
+        } else {
+          cancelSub = cancelAmountRaw;
+          cancelCgstAmt = cancelSub * (cancelCgstPct / 100);
+          cancelSgstAmt = cancelSub * (cancelSgstPct / 100);
+          cancelTax = cancelCgstAmt + cancelSgstAmt;
+          cancelWithTax = cancelSub + cancelTax;
+        }
+      }
+      const effectiveRoomIncl = showRoomTariffOnBill ? totalRoomIncl : 0;
+      const grossBeforeDiscount = effectiveRoomIncl + foodWithTax + srvWithTax + cancelWithTax;
       const discount = parseFloat(data.discountAmt) || 0;
       const discountPct = (discount > 0 && grossBeforeDiscount > 0)
         ? Number(((discount / grossBeforeDiscount) * 100).toFixed(2))
@@ -4459,6 +4575,9 @@
         nights, rooms, totalRoomIncl, baseExclTax, cgstPct, sgstPct, cgstAmt, sgstAmt, totalRoomTax,
         foodSub, foodCgstPct, foodSgstPct, foodGstPct, foodCgstAmt, foodSgstAmt, foodTax, foodWithTax,
         srvSub, srvCgstPct, srvSgstPct, srvGstPct, srvCgstAmt, srvSgstAmt, srvTax, srvWithTax,
+        showRoomTariffOnBill, showStayDatesOnBill,
+        cancelEnabled, cancelNarration, cancelAmountRaw, cancelGstMode, cancelCgstPct, cancelSgstPct, cancelGstPct,
+        cancelSub, cancelCgstAmt, cancelSgstAmt, cancelTax, cancelWithTax,
         grossBeforeDiscount, discount, discountPct, netBillAfterDiscount, advance, rawBalance,
         roundOff, settledBalance, netPayable, refundDue, excessAdvanceRaw, advanceAdjusted, isAdvanceFullySettled,
         advanceSettlementMode: (data.advanceSettlementMode || '').trim(),
@@ -4512,6 +4631,12 @@
       document.getElementById('serviceSgstDisplay').textContent = m.srvSgstAmt.toFixed(2);
       const serviceTotalLbl = document.getElementById('serviceTotalLabel');
       if (serviceTotalLbl) serviceTotalLbl.textContent = m.srvTax > 0 ? 'Services Total (With GST):' : 'Services Total (Without GST):';
+      const cancelBreakEl = document.getElementById('cancel-gst-breakdown');
+      if (cancelBreakEl) {
+        cancelBreakEl.textContent = `Without Tax: ₹${m.cancelSub.toFixed(2)} + CGST (${m.cancelCgstPct}%): ₹${m.cancelCgstAmt.toFixed(2)} + SGST (${m.cancelSgstPct}%): ₹${m.cancelSgstAmt.toFixed(2)}`;
+      }
+      const cancelTotEl = document.getElementById('cancel-total-display');
+      if (cancelTotEl) cancelTotEl.textContent = `₹${m.cancelWithTax.toFixed(2)}`;
       document.getElementById('serviceTotalDisplay').textContent = m.srvWithTax.toFixed(2);
 
       const discHint = document.getElementById('discountPctFormHint');
@@ -4556,6 +4681,22 @@
           roInp.dataset.manual = '1';
         }
       }
+      recalculateAll();
+    }
+
+    function onCancelToggleChange() {
+      const en = Boolean(document.getElementById('cancelEnabled')?.checked);
+      const body = document.getElementById('cancel-fields-body');
+      if (body) body.classList.toggle('hidden', !en);
+      recalculateAll();
+    }
+
+    function setCancelGstPreset(totalPct) {
+      const half = Number((totalPct / 2).toFixed(2));
+      const cEl = document.getElementById('cancelCgstPct');
+      const sEl = document.getElementById('cancelSgstPct');
+      if (cEl) cEl.value = half;
+      if (sEl) sEl.value = half;
       recalculateAll();
     }
 
@@ -4605,7 +4746,15 @@
         advanceAmt: parseFloat(document.getElementById('advanceAmt').value) || 0,
         roundOffAmt: document.getElementById('roundOffAmt') ? document.getElementById('roundOffAmt').value.trim() : '',
         advanceSettlementMode: document.getElementById('advanceSettlementMode') ? document.getElementById('advanceSettlementMode').value.trim() : '',
-        advanceSettlementNote: document.getElementById('advanceSettlementNote') ? document.getElementById('advanceSettlementNote').value.trim() : ''
+        advanceSettlementNote: document.getElementById('advanceSettlementNote') ? document.getElementById('advanceSettlementNote').value.trim() : '',
+        cancelEnabled: document.getElementById('cancelEnabled') ? document.getElementById('cancelEnabled').checked : false,
+        showRoomTariffOnBill: document.getElementById('showRoomTariffOnBill') ? document.getElementById('showRoomTariffOnBill').checked : true,
+        showStayDatesOnBill: document.getElementById('showStayDatesOnBill') ? document.getElementById('showStayDatesOnBill').checked : true,
+        cancelNarration: document.getElementById('cancelNarration') ? document.getElementById('cancelNarration').value : '',
+        cancelAmount: document.getElementById('cancelAmount') ? (parseFloat(document.getElementById('cancelAmount').value) || 0) : 0,
+        cancelGstMode: document.getElementById('cancelGstMode') ? document.getElementById('cancelGstMode').value : 'exclusive',
+        cancelCgstPct: document.getElementById('cancelCgstPct') ? (parseFloat(document.getElementById('cancelCgstPct').value) || 0) : 0,
+        cancelSgstPct: document.getElementById('cancelSgstPct') ? (parseFloat(document.getElementById('cancelSgstPct').value) || 0) : 0
       };
     }
 
@@ -5118,7 +5267,7 @@
       const sgstCss = buildInlineElementStyle(bs, 'sgst');
       const rows = [];
 
-      m.rooms.forEach(rm => {
+      if (m.showRoomTariffOnBill !== false) m.rooms.forEach(rm => {
         const rmNights = rm.computedNights || calcRoomNights(rm, m.nights);
         const baseAmt = rm.lineBase !== undefined ? rm.lineBase : ((parseFloat(rm.tariffPerNight) || 0) * rmNights);
         const rateExcl = rmNights > 0 ? (baseAmt / rmNights) : 0;
@@ -5173,6 +5322,27 @@
           amount: amt
         });
       });
+
+      if (m.cancelEnabled && m.cancelWithTax > 0) {
+        const narrLines = String(m.cancelNarration || '')
+          .split(/\r?\n/)
+          .map(l => l.trim())
+          .filter(Boolean)
+          .map(l => `<span class="text-[10px] block" style="opacity:0.9;font-weight:${fwSubVal};${srvCss}">${escapeHtml(l)}</span>`)
+          .join('');
+        rows.push({
+          weight: Math.max(1.2, 1 + (String(m.cancelNarration || '').split(/\r?\n/).filter(Boolean).length * 0.35)),
+          html: `
+            <tr style="font-weight:${fwVal};${srvCss}">
+              <td class="py-1 px-2.5" style="font-weight:${fwVal};${srvCss}">Booking Cancellation Charges${narrLines}</td>
+              <td class="py-1 px-2.5 text-center" style="font-weight:${fwSubVal};${srvCss}">1</td>
+              <td class="py-1 px-2.5 text-right" style="font-weight:${fwSubVal};${srvCss}">${m.cancelSub.toFixed(2)}</td>
+              <td class="py-1 px-2.5 text-right" style="font-weight:${fwVal};${srvCss}">${m.cancelSub.toFixed(2)}</td>
+            </tr>
+          `,
+          amount: m.cancelSub
+        });
+      }
 
       return rows;
     }
@@ -5318,6 +5488,7 @@
             ${bankSectionHtml}
           </div>
           <div class="w-full sm:w-[44%] min-w-[265px] shrink-0 space-y-0.5">
+            ${m.showRoomTariffOnBill !== false ? `
             <div class="flex justify-between" style="${roomCss}">
               <span>Total Room Charges (Without GST):</span>
               <span class="${fwSemi}">₹${m.baseExclTax.toFixed(2)}</span>
@@ -5338,6 +5509,7 @@
               <span>Total Room Charges (With GST):</span>
               <span>₹${m.totalRoomIncl.toFixed(2)}</span>
             </div>
+            ` : ''}
 
             ${(m.foodSub > 0 || m.foodTax > 0) ? `
             <div class="flex justify-between border-t border-slate-200 pt-0.5 mt-0.5" style="${foodCss}">
@@ -5387,9 +5559,34 @@
             </div>
             ` : ''}
 
+            ${(m.cancelEnabled && m.cancelWithTax > 0) ? `
+            <div class="flex justify-between border-t border-slate-200 pt-0.5 mt-0.5" style="${srvCss}">
+              <span>Cancellation Charges (Without GST):</span>
+              <span class="${fwSemi}">₹${m.cancelSub.toFixed(2)}</span>
+            </div>
+            ${m.cancelTax > 0 ? `
+            <div class="flex justify-between" style="${cgstCss}">
+              <span>Cancellation CGST (${m.cancelCgstPct}%):</span>
+              <span class="${fwSemi}">₹${m.cancelCgstAmt.toFixed(2)}</span>
+            </div>
+            <div class="flex justify-between" style="${sgstCss}">
+              <span>Cancellation SGST (${m.cancelSgstPct}%):</span>
+              <span class="${fwSemi}">₹${m.cancelSgstAmt.toFixed(2)}</span>
+            </div>
+            <div class="flex justify-between" style="${srvCss}">
+              <span>Total Cancellation GST:</span>
+              <span class="${fwSemi}">₹${m.cancelTax.toFixed(2)}</span>
+            </div>
+            ` : ''}
+            <div class="flex justify-between ${fw} border-t border-slate-200 pt-0.5" style="${srvCss}">
+              <span>Cancellation Total (${m.cancelTax > 0 ? 'With GST' : 'Without GST'}):</span>
+              <span>₹${m.cancelWithTax.toFixed(2)}</span>
+            </div>
+            ` : ''}
+
             ${discountRowHtml}
             <div class="flex justify-between ${fw} border-t border-slate-300 pt-0.5 mt-0.5" style="${totalsCss}">
-              <span>Grand Total (Room${(m.foodSub > 0 || m.foodTax > 0) ? ' + Food' : ''}${(m.srvSub > 0 || m.srvTax > 0) ? ' + Services' : ''}):</span>
+              <span>Grand Total (${[m.showRoomTariffOnBill !== false ? 'Room' : '', (m.foodSub > 0 || m.foodTax > 0) ? 'Food' : '', (m.srvSub > 0 || m.srvTax > 0) ? 'Services' : '', (m.cancelEnabled && m.cancelWithTax > 0) ? 'Cancellation' : ''].filter(Boolean).join(' + ') || 'Total'}):</span>
               <span>₹${m.netBillAfterDiscount.toFixed(2)}</span>
             </div>
             <div class="flex justify-between text-blue-700 ${fwSemi}">
@@ -5467,13 +5664,17 @@
                 <p class="${fwMed} opacity-90">ID: <span class="${fwSemi}">${escapeHtml(d.idNo ? `${d.idProof} (${d.idNo})` : d.idProof)}</span></p>
                 ${(d.panNo && d.panNo.trim()) ? `<p class="${fwMed} opacity-90">PAN Card No: <span class="${fwSemi}">${escapeHtml(d.panNo.trim())}</span></p>` : ''}
               </div>
+              ${(m.showRoomTariffOnBill !== false || m.showStayDatesOnBill !== false) ? `
               <div class="space-y-0.5 text-right" style="${guestCss}">
-                <p class="text-[9px] ${fw} uppercase tracking-wider opacity-75">Stay Summary</p>
-                <p class="${fwMed} opacity-90">Rooms: <span class="${fw}">${escapeHtml(roomSummaryStr)}</span></p>
+                <p class="text-[9px] ${fw} uppercase tracking-wider opacity-75">${m.cancelEnabled && m.showRoomTariffOnBill === false ? 'Booking Summary' : 'Stay Summary'}</p>
+                ${m.showRoomTariffOnBill !== false ? `<p class="${fwMed} opacity-90">Rooms: <span class="${fw}">${escapeHtml(roomSummaryStr)}</span></p>` : ''}
+                ${m.showStayDatesOnBill !== false ? `
                 <p class="${fwMed} opacity-90">Check-In: <span class="${fwSemi}">${escapeHtml(formatDateDMY(d.checkIn))}</span></p>
                 <p class="${fwMed} opacity-90">Check-Out: <span class="${fwSemi}">${escapeHtml(d.checkOut ? formatDateDMY(d.checkOut) : 'Active Stay')}</span></p>
                 <p class="${fwMed} opacity-90">Total Stay: <span class="${fw}">${m.nights} Night(s)</span></p>
+                ` : ''}
               </div>
+              ` : `<div></div>`}
             </div>
 
             <div class="mt-2">
