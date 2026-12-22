@@ -5576,9 +5576,9 @@
 
       const discountRowHtml = m.discount > 0
         ? `
-          <div class="flex justify-between text-emerald-700 ${fwSemi}">
-            <span>Less: Special Discount (${m.discountPct}%):</span>
-            <span>- ₹${m.discount.toFixed(2)}</span>
+          <div class="flex justify-end gap-3 text-emerald-700 ${fwSemi}">
+            <span class="text-right">Less: Special Discount (${m.discountPct}%):</span>
+            <span class="w-[84px] text-right tabular-nums">- ₹${m.discount.toFixed(2)}</span>
           </div>
         `
         : '';
@@ -5588,7 +5588,7 @@
       const bankSectionHtml = (isLastPage && (hasBankText || hasBankQr)) ? `
         <div class="hms-bank-keep-together w-full flex items-center justify-between gap-2.5 bg-slate-50/80 border border-slate-200 rounded px-2.5 py-2 text-[9.5px] leading-snug">
           <div class="space-y-0.5 flex-1 min-w-0">
-            <p class="${fw} uppercase tracking-wider text-slate-800 text-[9.5px] underline">Bank Details for Payment</p>
+            <p class="inline-block ${fw} uppercase tracking-wider text-slate-800 text-[9.5px] border-b border-slate-800 pb-[1px] mb-0.5 leading-tight">Bank Details for Payment</p>
             ${(settings.bankHolder || '').trim() ? `<p class="text-slate-700"><span class="${fwSemi}">A/C Holder:</span> <span class="${fw}">${escapeHtml(settings.bankHolder.trim())}</span></p>` : ''}
             ${(settings.bankName || '').trim() ? `<p class="text-slate-700"><span class="${fwSemi}">Bank Name:</span> <span class="${fw}">${escapeHtml(settings.bankName.trim())}</span></p>` : ''}
             ${(settings.bankBranch || '').trim() ? `<p class="text-slate-700"><span class="${fwSemi}">Branch:</span> <span class="${fwMed}">${escapeHtml(settings.bankBranch.trim())}</span></p>` : ''}
@@ -5733,9 +5733,9 @@
             </div>
             ` : ''}
             ${m.refundDue > 0 ? `
-            <div class="flex justify-between text-purple-800 ${fw} bg-purple-50 px-2 py-0.5 rounded border border-purple-200">
-              <span>Excess Advance / Refund Due to Guest:</span>
-              <span>₹${m.refundDue.toFixed(2)}</span>
+            <div class="flex justify-end gap-3 text-purple-800 ${fw} bg-purple-50 px-2 py-0.5 rounded border border-purple-200">
+              <span class="text-right">Excess Advance / Refund Due to Guest:</span>
+              <span class="w-[84px] text-right tabular-nums">₹${m.refundDue.toFixed(2)}</span>
             </div>
             ` : ''}
             <div class="flex justify-end gap-3 text-xs px-2 py-1 ${fw} bg-amber-100 rounded border border-amber-300" style="${totalsCss}">
@@ -6069,7 +6069,7 @@
 
       const targetW = dims.widthMm;
       const targetH = dims.heightMm;
-      const renderScale = selectedDpi >= 600 ? 5 : (selectedDpi >= 300 ? 3.5 : 2.5);
+      const renderScale = selectedDpi >= 600 ? 4 : (selectedDpi >= 300 ? 3 : 2);
       const pxW = Math.round(targetW * 3.7795275591);
       const pxH = Math.round(targetH * 3.7795275591);
 
@@ -6112,7 +6112,7 @@
           clone.style.border = 'none';
           clone.style.display = 'flex';
           clone.style.flexDirection = 'column';
-          clone.style.justifyContent = 'space-between';
+          clone.style.justifyContent = 'flex-start';
 
           stageHost.innerHTML = '';
           stageHost.appendChild(clone);
@@ -6144,7 +6144,28 @@
                 width: pxW,
                 height: renderH,
                 windowWidth: pxW,
-                windowHeight: renderH
+                windowHeight: renderH,
+                onclone: (clonedDoc) => {
+                  const styleFix = clonedDoc.createElement('style');
+                  styleFix.textContent = `
+                    .hms-page-sheet, .hms-page-sheet * {
+                      font-family: Arial, 'Helvetica Neue', 'Roboto', sans-serif !important;
+                      word-spacing: 0.06em !important;
+                      letter-spacing: 0px !important;
+                    }
+                    .hms-page-sheet .font-heritage-playfair { font-family: Georgia, 'Times New Roman', serif !important; }
+                    .hms-page-sheet .font-heritage-cinzel { font-family: Georgia, 'Times New Roman', serif !important; }
+                    .hms-page-sheet .font-heritage-cormorant { font-family: Georgia, 'Times New Roman', serif !important; }
+                    .hms-page-sheet img[alt="Payment QR"] {
+                      image-rendering: -webkit-optimize-contrast;
+                      image-rendering: crisp-edges;
+                    }
+                    .hms-page-sheet img:not([alt="Payment QR"]) {
+                      image-rendering: auto;
+                    }
+                  `;
+                  clonedDoc.head.appendChild(styleFix);
+                }
               },
               jsPDF: { unit: 'mm', format: [targetW, targetH], orientation: ps.orientation || 'portrait', compress: true }
             })
@@ -6745,7 +6766,10 @@
           const typedArray = new Uint8Array(ev.target.result);
           const pdfDoc = await pdfjsLib.getDocument({ data: typedArray }).promise;
           const page = await pdfDoc.getPage(1);
-          const viewport = page.getViewport({ scale: 4.0 });
+          const baseVp = page.getViewport({ scale: 1.0 });
+          const maxSide = Math.max(baseVp.width, baseVp.height, 1);
+          const safeScale = Math.min(6.0, 2400 / maxSide);
+          const viewport = page.getViewport({ scale: Math.max(2.0, safeScale) });
           const canvas = document.createElement('canvas');
           canvas.width = viewport.width;
           canvas.height = viewport.height;
