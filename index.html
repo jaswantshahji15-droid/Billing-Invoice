@@ -435,79 +435,46 @@
             </div>
           </div>
 
-          <!-- Booking Cancellation Charges (Optional) -->
+          <!-- Bill Summary Label Options (Wording On / Off) -->
           <div class="border-t pt-3 space-y-2">
-            <div class="bg-rose-50/70 border border-rose-200 rounded-lg p-3 space-y-2.5 text-xs">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <label class="inline-flex items-center gap-2 font-extrabold uppercase tracking-wider text-rose-900 cursor-pointer">
-                  <input type="checkbox" id="cancelEnabled" onchange="onCancelToggleChange()" class="w-4 h-4 accent-rose-600" />
-                  Booking Cancellation Charges (Optional)
-                </label>
-                <div class="flex flex-wrap items-center gap-3 text-[11px] font-semibold text-slate-800">
-                  <label class="inline-flex items-center gap-1.5 cursor-pointer">
-                    <input type="checkbox" id="showRoomTariffOnBill" checked onchange="recalculateAll()" class="accent-indigo-600" />
-                    Show Room Tariff on Bill
-                  </label>
-                  <label class="inline-flex items-center gap-1.5 cursor-pointer">
-                    <input type="checkbox" id="showStayDatesOnBill" checked onchange="recalculateAll()" class="accent-indigo-600" />
-                    Show Check-In / Out Dates
-                  </label>
-                </div>
+            <div class="bg-slate-50 border border-slate-300 rounded-lg p-2.5 space-y-2 text-[11px]">
+              <div class="font-extrabold uppercase tracking-wider text-slate-700 text-[10px]">Bill Summary Label Options (Wording On / Off)</div>
+              <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 font-semibold text-slate-800">
+                <span class="text-[10px] font-bold text-slate-500 uppercase">CGST/SGST Prefix:</span>
+                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="lblRoomPrefix" checked onchange="updateLivePreview()" class="accent-indigo-600" /> Room</label>
+                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="lblFoodPrefix" checked onchange="updateLivePreview()" class="accent-indigo-600" /> Food</label>
+                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="lblSrvPrefix" checked onchange="updateLivePreview()" class="accent-indigo-600" /> Services</label>
+                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="lblCancelPrefix" checked onchange="updateLivePreview()" class="accent-indigo-600" /> Cancellation</label>
               </div>
-
-              <div id="cancel-fields-body" class="hidden space-y-2.5 pt-2 border-t border-rose-200">
-                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-start">
-                  <div class="sm:col-span-7">
-                    <label class="block text-[11px] font-bold text-rose-900 mb-1">Narration (1, 2, 3, 4 alag-alag lines me likhein)</label>
-                    <textarea id="cancelNarration" rows="3" oninput="updateLivePreview()" placeholder="Line 1: Cancellation of Booking dated 09-12-2026&#10;Line 2: As per 48-hr cancellation policy&#10;Line 3: Refundable balance adjusted"
-                      class="w-full rounded border border-rose-300 bg-white px-2.5 py-1.5 text-xs"></textarea>
-                  </div>
-                  <div class="sm:col-span-5 space-y-2">
-                    <div class="grid grid-cols-3 gap-1.5">
-                      <div>
-                        <label class="block text-[11px] font-bold text-rose-900">Cancellation Amt</label>
-                        <input type="number" step="0.01" min="0" id="cancelAmount" value="0" oninput="recalculateAll()"
-                          class="mt-1 w-full rounded border border-rose-300 bg-white px-2 py-1.5 text-xs font-bold text-right" />
-                      </div>
-                      <div>
-                        <label class="block text-[11px] font-bold text-rose-900">Qty / Nights</label>
-                        <input type="text" id="cancelQty" value="-" placeholder="- / 1 / custom" oninput="updateLivePreview()"
-                          class="mt-1 w-full rounded border border-rose-300 bg-white px-2 py-1.5 text-xs font-bold text-center" />
-                      </div>
-                      <div>
-                        <label class="block text-[11px] font-bold text-rose-900">GST Mode</label>
-                        <select id="cancelGstMode" onchange="recalculateAll()"
-                          class="mt-1 w-full rounded border border-rose-300 bg-white px-1.5 py-1.5 text-[11px] font-semibold">
-                          <option value="exclusive">+ Add GST</option>
-                          <option value="inclusive">- Less GST</option>
-                        </select>
-                      </div>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-1">
-                      <span class="text-[10px] font-bold text-slate-600 mr-1">Quick GST:</span>
-                      <button type="button" onclick="setCancelGstPreset(0)" class="px-2 py-0.5 rounded border border-slate-300 bg-white hover:bg-rose-100 text-[10px] font-bold">0%</button>
-                      <button type="button" onclick="setCancelGstPreset(5)" class="px-2 py-0.5 rounded border border-slate-300 bg-white hover:bg-rose-100 text-[10px] font-bold">5%</button>
-                      <button type="button" onclick="setCancelGstPreset(12)" class="px-2 py-0.5 rounded border border-slate-300 bg-white hover:bg-rose-100 text-[10px] font-bold">12%</button>
-                      <button type="button" onclick="setCancelGstPreset(18)" class="px-2 py-0.5 rounded border border-slate-300 bg-white hover:bg-rose-100 text-[10px] font-bold">18%</button>
-                      <button type="button" onclick="setCancelGstPreset(28)" class="px-2 py-0.5 rounded border border-slate-300 bg-white hover:bg-rose-100 text-[10px] font-bold">28%</button>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-2 rounded border border-rose-200 text-xs">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <label class="font-semibold text-slate-600">Cancel CGST %:</label>
-                    <input type="number" step="0.01" id="cancelCgstPct" value="0" oninput="recalculateAll()"
-                      class="w-16 rounded border border-slate-300 px-2 py-1 text-xs font-semibold bg-white" />
-                    <label class="font-semibold text-slate-600">SGST %:</label>
-                    <input type="number" step="0.01" id="cancelSgstPct" value="0" oninput="recalculateAll()"
-                      class="w-16 rounded border border-slate-300 px-2 py-1 text-xs font-semibold bg-white" />
-                  </div>
-                  <div class="text-right text-[11px] font-semibold text-rose-900">
-                    <span id="cancel-gst-breakdown">Without Tax: ₹0.00 + CGST (0%): ₹0.00 + SGST (0%): ₹0.00</span>
-                    <span class="block font-extrabold">Cancellation Total (With GST): <span id="cancel-total-display">₹0.00</span></span>
-                  </div>
-                </div>
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 font-semibold text-slate-800 pt-1 border-t border-slate-200">
+                <span class="text-[10px] font-bold text-slate-500 uppercase">Bracket Text:</span>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="lblShowWithoutGstText" checked onchange="updateLivePreview()" class="accent-emerald-600" /> Show "(Without GST)" text</label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="lblShowWithGstText" checked onchange="updateLivePreview()" class="accent-emerald-600" /> Show "(With GST)" text</label>
+              </div>
+              <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 font-semibold text-slate-800 pt-1 border-t border-slate-200">
+                <span class="text-[10px] font-bold text-slate-500 uppercase">Show Base Row:</span>
+                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="lblShowRoomBaseRow" checked onchange="updateLivePreview()" class="accent-sky-600" /> Room</label>
+                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="lblShowFoodBaseRow" checked onchange="updateLivePreview()" class="accent-sky-600" /> Food</label>
+                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="lblShowSrvBaseRow" checked onchange="updateLivePreview()" class="accent-sky-600" /> Services</label>
+                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="lblShowCancelBaseRow" checked onchange="updateLivePreview()" class="accent-sky-600" /> Cancellation</label>
+              </div>
+              <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 font-semibold text-slate-800 pt-1 border-t border-slate-200">
+                <span class="text-[10px] font-bold text-slate-500 uppercase">Base Row Name:</span>
+                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="lblShowRoomBaseName" checked onchange="updateLivePreview()" class="accent-violet-600" /> Room</label>
+                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="lblShowFoodBaseName" checked onchange="updateLivePreview()" class="accent-violet-600" /> Food</label>
+                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="lblShowSrvBaseName" checked onchange="updateLivePreview()" class="accent-violet-600" /> Services</label>
+                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="lblShowCancelBaseName" checked onchange="updateLivePreview()" class="accent-violet-600" /> Cancellation</label>
+              </div>
+              <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 font-semibold text-slate-800 pt-1 border-t border-slate-200">
+                <span class="text-[10px] font-bold text-slate-500 uppercase">Show Total GST Row:</span>
+                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="lblShowRoomTotalGstRow" checked onchange="updateLivePreview()" class="accent-amber-600" /> Room</label>
+                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="lblShowFoodTotalGstRow" checked onchange="updateLivePreview()" class="accent-amber-600" /> Food</label>
+                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="lblShowSrvTotalGstRow" checked onchange="updateLivePreview()" class="accent-amber-600" /> Services</label>
+                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="lblShowCancelTotalGstRow" checked onchange="updateLivePreview()" class="accent-amber-600" /> Cancellation</label>
+              </div>
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 font-semibold text-slate-800 pt-1 border-t border-slate-200">
+                <span class="text-[10px] font-bold text-slate-500 uppercase">Grand Total Row:</span>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="lblShowGrandTotalRow" checked onchange="updateLivePreview()" class="accent-rose-600" /> Show Grand Total Row</label>
               </div>
             </div>
           </div>
@@ -617,42 +584,82 @@
                 <span id="excessAdvanceFormHint" class="hidden text-[10px] font-bold text-blue-700 mt-0.5">Refund Due: ₹0.00</span>
               </div>
             </div>
-            <div class="bg-slate-50 border border-slate-300 rounded-lg p-2.5 space-y-2 text-[11px]">
-              <div class="font-extrabold uppercase tracking-wider text-slate-700 text-[10px]">Bill Summary Label Options (Wording On / Off)</div>
-              <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 font-semibold text-slate-800">
-                <span class="text-[10px] font-bold text-slate-500 uppercase">CGST/SGST Prefix:</span>
-                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="lblRoomPrefix" checked onchange="updateLivePreview()" class="accent-indigo-600" /> Room</label>
-                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="lblFoodPrefix" checked onchange="updateLivePreview()" class="accent-indigo-600" /> Food</label>
-                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="lblSrvPrefix" checked onchange="updateLivePreview()" class="accent-indigo-600" /> Services</label>
-                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="lblCancelPrefix" checked onchange="updateLivePreview()" class="accent-indigo-600" /> Cancellation</label>
+          <!-- Booking Cancellation Charges (Optional) -->
+          <div class="border-t pt-3 space-y-2">
+            <div class="bg-rose-50/70 border border-rose-200 rounded-lg p-3 space-y-2.5 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label class="inline-flex items-center gap-2 font-extrabold uppercase tracking-wider text-rose-900 cursor-pointer">
+                  <input type="checkbox" id="cancelEnabled" onchange="onCancelToggleChange()" class="w-4 h-4 accent-rose-600" />
+                  Booking Cancellation Charges (Optional)
+                </label>
+                <div class="flex flex-wrap items-center gap-3 text-[11px] font-semibold text-slate-800">
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                    <input type="checkbox" id="showRoomTariffOnBill" checked onchange="recalculateAll()" class="accent-indigo-600" />
+                    Show Room Tariff on Bill
+                  </label>
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                    <input type="checkbox" id="showStayDatesOnBill" checked onchange="recalculateAll()" class="accent-indigo-600" />
+                    Show Check-In / Out Dates
+                  </label>
+                </div>
               </div>
-              <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 font-semibold text-slate-800 pt-1 border-t border-slate-200">
-                <span class="text-[10px] font-bold text-slate-500 uppercase">Bracket Text:</span>
-                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="lblShowWithoutGstText" checked onchange="updateLivePreview()" class="accent-emerald-600" /> Show "(Without GST)" text</label>
-                <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="lblShowWithGstText" checked onchange="updateLivePreview()" class="accent-emerald-600" /> Show "(With GST)" text</label>
-              </div>
-              <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 font-semibold text-slate-800 pt-1 border-t border-slate-200">
-                <span class="text-[10px] font-bold text-slate-500 uppercase">Show Base Row:</span>
-                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="lblShowRoomBaseRow" checked onchange="updateLivePreview()" class="accent-sky-600" /> Room</label>
-                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="lblShowFoodBaseRow" checked onchange="updateLivePreview()" class="accent-sky-600" /> Food</label>
-                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="lblShowSrvBaseRow" checked onchange="updateLivePreview()" class="accent-sky-600" /> Services</label>
-                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="lblShowCancelBaseRow" checked onchange="updateLivePreview()" class="accent-sky-600" /> Cancellation</label>
-              </div>
-              <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 font-semibold text-slate-800 pt-1 border-t border-slate-200">
-                <span class="text-[10px] font-bold text-slate-500 uppercase">Base Row Name:</span>
-                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="lblShowRoomBaseName" checked onchange="updateLivePreview()" class="accent-violet-600" /> Room</label>
-                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="lblShowFoodBaseName" checked onchange="updateLivePreview()" class="accent-violet-600" /> Food</label>
-                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="lblShowSrvBaseName" checked onchange="updateLivePreview()" class="accent-violet-600" /> Services</label>
-                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="lblShowCancelBaseName" checked onchange="updateLivePreview()" class="accent-violet-600" /> Cancellation</label>
-              </div>
-              <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 font-semibold text-slate-800 pt-1 border-t border-slate-200">
-                <span class="text-[10px] font-bold text-slate-500 uppercase">Show Total GST Row:</span>
-                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="lblShowRoomTotalGstRow" checked onchange="updateLivePreview()" class="accent-amber-600" /> Room</label>
-                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="lblShowFoodTotalGstRow" checked onchange="updateLivePreview()" class="accent-amber-600" /> Food</label>
-                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="lblShowSrvTotalGstRow" checked onchange="updateLivePreview()" class="accent-amber-600" /> Services</label>
-                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="lblShowCancelTotalGstRow" checked onchange="updateLivePreview()" class="accent-amber-600" /> Cancellation</label>
+
+              <div id="cancel-fields-body" class="hidden space-y-2.5 pt-2 border-t border-rose-200">
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-start">
+                  <div class="sm:col-span-7">
+                    <label class="block text-[11px] font-bold text-rose-900 mb-1">Narration (1, 2, 3, 4 alag-alag lines me likhein)</label>
+                    <textarea id="cancelNarration" rows="3" oninput="updateLivePreview()" placeholder="Line 1: Cancellation of Booking dated 09-12-2026&#10;Line 2: As per 48-hr cancellation policy&#10;Line 3: Refundable balance adjusted"
+                      class="w-full rounded border border-rose-300 bg-white px-2.5 py-1.5 text-xs"></textarea>
+                  </div>
+                  <div class="sm:col-span-5 space-y-2">
+                    <div class="grid grid-cols-3 gap-1.5">
+                      <div>
+                        <label class="block text-[11px] font-bold text-rose-900">Cancellation Amt</label>
+                        <input type="number" step="0.01" min="0" id="cancelAmount" value="0" oninput="recalculateAll()"
+                          class="mt-1 w-full rounded border border-rose-300 bg-white px-2 py-1.5 text-xs font-bold text-right" />
+                      </div>
+                      <div>
+                        <label class="block text-[11px] font-bold text-rose-900">Qty / Nights</label>
+                        <input type="text" id="cancelQty" value="-" placeholder="- / 1 / custom" oninput="updateLivePreview()"
+                          class="mt-1 w-full rounded border border-rose-300 bg-white px-2 py-1.5 text-xs font-bold text-center" />
+                      </div>
+                      <div>
+                        <label class="block text-[11px] font-bold text-rose-900">GST Mode</label>
+                        <select id="cancelGstMode" onchange="recalculateAll()"
+                          class="mt-1 w-full rounded border border-rose-300 bg-white px-1.5 py-1.5 text-[11px] font-semibold">
+                          <option value="exclusive">+ Add GST</option>
+                          <option value="inclusive">- Less GST</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1">
+                      <span class="text-[10px] font-bold text-slate-600 mr-1">Quick GST:</span>
+                      <button type="button" onclick="setCancelGstPreset(0)" class="px-2 py-0.5 rounded border border-slate-300 bg-white hover:bg-rose-100 text-[10px] font-bold">0%</button>
+                      <button type="button" onclick="setCancelGstPreset(5)" class="px-2 py-0.5 rounded border border-slate-300 bg-white hover:bg-rose-100 text-[10px] font-bold">5%</button>
+                      <button type="button" onclick="setCancelGstPreset(12)" class="px-2 py-0.5 rounded border border-slate-300 bg-white hover:bg-rose-100 text-[10px] font-bold">12%</button>
+                      <button type="button" onclick="setCancelGstPreset(18)" class="px-2 py-0.5 rounded border border-slate-300 bg-white hover:bg-rose-100 text-[10px] font-bold">18%</button>
+                      <button type="button" onclick="setCancelGstPreset(28)" class="px-2 py-0.5 rounded border border-slate-300 bg-white hover:bg-rose-100 text-[10px] font-bold">28%</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-2 rounded border border-rose-200 text-xs">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <label class="font-semibold text-slate-600">Cancel CGST %:</label>
+                    <input type="number" step="0.01" id="cancelCgstPct" value="0" oninput="recalculateAll()"
+                      class="w-16 rounded border border-slate-300 px-2 py-1 text-xs font-semibold bg-white" />
+                    <label class="font-semibold text-slate-600">SGST %:</label>
+                    <input type="number" step="0.01" id="cancelSgstPct" value="0" oninput="recalculateAll()"
+                      class="w-16 rounded border border-slate-300 px-2 py-1 text-xs font-semibold bg-white" />
+                  </div>
+                  <div class="text-right text-[11px] font-semibold text-rose-900">
+                    <span id="cancel-gst-breakdown">Without Tax: ₹0.00 + CGST (0%): ₹0.00 + SGST (0%): ₹0.00</span>
+                    <span class="block font-extrabold">Cancellation Total (With GST): <span id="cancel-total-display">₹0.00</span></span>
+                  </div>
+                </div>
               </div>
             </div>
+          </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-blue-50/60 border border-blue-200 rounded-lg p-2.5 text-xs">
               <div>
                 <label class="block text-[11px] font-bold text-blue-900">Advance Settlement Mode / Ref. (Optional)</label>
@@ -3908,6 +3915,7 @@
       if (document.getElementById('lblShowFoodTotalGstRow')) document.getElementById('lblShowFoodTotalGstRow').checked = true;
       if (document.getElementById('lblShowSrvTotalGstRow')) document.getElementById('lblShowSrvTotalGstRow').checked = true;
       if (document.getElementById('lblShowCancelTotalGstRow')) document.getElementById('lblShowCancelTotalGstRow').checked = true;
+      if (document.getElementById('lblShowGrandTotalRow')) document.getElementById('lblShowGrandTotalRow').checked = true;
       if (document.getElementById('showFoodHeading')) document.getElementById('showFoodHeading').checked = false;
       if (document.getElementById('foodHeadingText')) document.getElementById('foodHeadingText').value = 'Food & Beverages';
       if (document.getElementById('showFoodPrefix')) document.getElementById('showFoodPrefix').checked = true;
@@ -4019,6 +4027,7 @@
       if (document.getElementById('lblShowFoodTotalGstRow')) document.getElementById('lblShowFoodTotalGstRow').checked = rec.lblShowFoodTotalGstRow !== false;
       if (document.getElementById('lblShowSrvTotalGstRow')) document.getElementById('lblShowSrvTotalGstRow').checked = rec.lblShowSrvTotalGstRow !== false;
       if (document.getElementById('lblShowCancelTotalGstRow')) document.getElementById('lblShowCancelTotalGstRow').checked = rec.lblShowCancelTotalGstRow !== false;
+      if (document.getElementById('lblShowGrandTotalRow')) document.getElementById('lblShowGrandTotalRow').checked = rec.lblShowGrandTotalRow !== false;
       if (document.getElementById('showFoodHeading')) document.getElementById('showFoodHeading').checked = Boolean(rec.showFoodHeading);
       if (document.getElementById('foodHeadingText')) document.getElementById('foodHeadingText').value = rec.foodHeadingText !== undefined ? rec.foodHeadingText : 'Food & Beverages';
       if (document.getElementById('showFoodPrefix')) document.getElementById('showFoodPrefix').checked = rec.showFoodPrefix !== false;
@@ -4903,6 +4912,7 @@
         lblShowFoodTotalGstRow: document.getElementById('lblShowFoodTotalGstRow') ? document.getElementById('lblShowFoodTotalGstRow').checked : true,
         lblShowSrvTotalGstRow: document.getElementById('lblShowSrvTotalGstRow') ? document.getElementById('lblShowSrvTotalGstRow').checked : true,
         lblShowCancelTotalGstRow: document.getElementById('lblShowCancelTotalGstRow') ? document.getElementById('lblShowCancelTotalGstRow').checked : true,
+        lblShowGrandTotalRow: document.getElementById('lblShowGrandTotalRow') ? document.getElementById('lblShowGrandTotalRow').checked : true,
         showFoodHeading: document.getElementById('showFoodHeading') ? document.getElementById('showFoodHeading').checked : false,
         foodHeadingText: document.getElementById('foodHeadingText') ? document.getElementById('foodHeadingText').value : 'Food & Beverages',
         showFoodPrefix: document.getElementById('showFoodPrefix') ? document.getElementById('showFoodPrefix').checked : true,
@@ -5780,10 +5790,10 @@
             ` : ''}
 
             ${discountRowHtml}
-            <div class="flex justify-end gap-3 ${fw} border-t border-slate-300 pt-0.5 mt-0.5" style="${totalsCss}">
+            ${d.lblShowGrandTotalRow !== false ? `<div class="flex justify-end gap-3 ${fw} border-t border-slate-300 pt-0.5 mt-0.5" style="${totalsCss}">
               <span class="text-right">Grand Total (${[m.showRoomTariffOnBill !== false ? 'Room' : '', (m.foodSub > 0 || m.foodTax > 0) ? 'Food' : '', (m.srvSub > 0 || m.srvTax > 0) ? 'Services' : '', (m.cancelEnabled && m.cancelWithTax > 0) ? 'Cancellation' : ''].filter(Boolean).join(' + ') || 'Total'}):</span>
               <span class="w-[84px] text-right tabular-nums">₹${m.netBillAfterDiscount.toFixed(2)}</span>
-            </div>
+            </div>` : ''}
             ${_swAdvLine ? `<div class="flex justify-end gap-3 text-blue-700 ${fwSemi}">
               <span class="text-right">Less: Advance Paid:</span>
               <span class="w-[84px] text-right tabular-nums">- ₹${m.advance.toFixed(2)}</span>
