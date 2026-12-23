@@ -631,6 +631,20 @@
                 <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="lblShowWithoutGstText" checked onchange="updateLivePreview()" class="accent-emerald-600" /> Show "(Without GST)" text</label>
                 <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="lblShowWithGstText" checked onchange="updateLivePreview()" class="accent-emerald-600" /> Show "(With GST)" text</label>
               </div>
+              <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 font-semibold text-slate-800 pt-1 border-t border-slate-200">
+                <span class="text-[10px] font-bold text-slate-500 uppercase">Show Base Row:</span>
+                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="lblShowRoomBaseRow" checked onchange="updateLivePreview()" class="accent-sky-600" /> Room</label>
+                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="lblShowFoodBaseRow" checked onchange="updateLivePreview()" class="accent-sky-600" /> Food</label>
+                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="lblShowSrvBaseRow" checked onchange="updateLivePreview()" class="accent-sky-600" /> Services</label>
+                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="lblShowCancelBaseRow" checked onchange="updateLivePreview()" class="accent-sky-600" /> Cancellation</label>
+              </div>
+              <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 font-semibold text-slate-800 pt-1 border-t border-slate-200">
+                <span class="text-[10px] font-bold text-slate-500 uppercase">Show Total GST Row:</span>
+                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="lblShowRoomTotalGstRow" checked onchange="updateLivePreview()" class="accent-amber-600" /> Room</label>
+                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="lblShowFoodTotalGstRow" checked onchange="updateLivePreview()" class="accent-amber-600" /> Food</label>
+                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="lblShowSrvTotalGstRow" checked onchange="updateLivePreview()" class="accent-amber-600" /> Services</label>
+                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="lblShowCancelTotalGstRow" checked onchange="updateLivePreview()" class="accent-amber-600" /> Cancellation</label>
+              </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-blue-50/60 border border-blue-200 rounded-lg p-2.5 text-xs">
               <div>
@@ -3875,6 +3889,14 @@
       if (document.getElementById('lblCancelPrefix')) document.getElementById('lblCancelPrefix').checked = true;
       if (document.getElementById('lblShowWithoutGstText')) document.getElementById('lblShowWithoutGstText').checked = true;
       if (document.getElementById('lblShowWithGstText')) document.getElementById('lblShowWithGstText').checked = true;
+      if (document.getElementById('lblShowRoomBaseRow')) document.getElementById('lblShowRoomBaseRow').checked = true;
+      if (document.getElementById('lblShowFoodBaseRow')) document.getElementById('lblShowFoodBaseRow').checked = true;
+      if (document.getElementById('lblShowSrvBaseRow')) document.getElementById('lblShowSrvBaseRow').checked = true;
+      if (document.getElementById('lblShowCancelBaseRow')) document.getElementById('lblShowCancelBaseRow').checked = true;
+      if (document.getElementById('lblShowRoomTotalGstRow')) document.getElementById('lblShowRoomTotalGstRow').checked = true;
+      if (document.getElementById('lblShowFoodTotalGstRow')) document.getElementById('lblShowFoodTotalGstRow').checked = true;
+      if (document.getElementById('lblShowSrvTotalGstRow')) document.getElementById('lblShowSrvTotalGstRow').checked = true;
+      if (document.getElementById('lblShowCancelTotalGstRow')) document.getElementById('lblShowCancelTotalGstRow').checked = true;
       if (document.getElementById('showFoodHeading')) document.getElementById('showFoodHeading').checked = false;
       if (document.getElementById('foodHeadingText')) document.getElementById('foodHeadingText').value = 'Food & Beverages';
       if (document.getElementById('showFoodPrefix')) document.getElementById('showFoodPrefix').checked = true;
@@ -3974,6 +3996,14 @@
       if (document.getElementById('lblCancelPrefix')) document.getElementById('lblCancelPrefix').checked = rec.lblCancelPrefix !== false;
       if (document.getElementById('lblShowWithoutGstText')) document.getElementById('lblShowWithoutGstText').checked = rec.lblShowWithoutGstText !== false;
       if (document.getElementById('lblShowWithGstText')) document.getElementById('lblShowWithGstText').checked = rec.lblShowWithGstText !== false;
+      if (document.getElementById('lblShowRoomBaseRow')) document.getElementById('lblShowRoomBaseRow').checked = rec.lblShowRoomBaseRow !== false;
+      if (document.getElementById('lblShowFoodBaseRow')) document.getElementById('lblShowFoodBaseRow').checked = rec.lblShowFoodBaseRow !== false;
+      if (document.getElementById('lblShowSrvBaseRow')) document.getElementById('lblShowSrvBaseRow').checked = rec.lblShowSrvBaseRow !== false;
+      if (document.getElementById('lblShowCancelBaseRow')) document.getElementById('lblShowCancelBaseRow').checked = rec.lblShowCancelBaseRow !== false;
+      if (document.getElementById('lblShowRoomTotalGstRow')) document.getElementById('lblShowRoomTotalGstRow').checked = rec.lblShowRoomTotalGstRow !== false;
+      if (document.getElementById('lblShowFoodTotalGstRow')) document.getElementById('lblShowFoodTotalGstRow').checked = rec.lblShowFoodTotalGstRow !== false;
+      if (document.getElementById('lblShowSrvTotalGstRow')) document.getElementById('lblShowSrvTotalGstRow').checked = rec.lblShowSrvTotalGstRow !== false;
+      if (document.getElementById('lblShowCancelTotalGstRow')) document.getElementById('lblShowCancelTotalGstRow').checked = rec.lblShowCancelTotalGstRow !== false;
       if (document.getElementById('showFoodHeading')) document.getElementById('showFoodHeading').checked = Boolean(rec.showFoodHeading);
       if (document.getElementById('foodHeadingText')) document.getElementById('foodHeadingText').value = rec.foodHeadingText !== undefined ? rec.foodHeadingText : 'Food & Beverages';
       if (document.getElementById('showFoodPrefix')) document.getElementById('showFoodPrefix').checked = rec.showFoodPrefix !== false;
@@ -4846,6 +4876,14 @@
         lblCancelPrefix: document.getElementById('lblCancelPrefix') ? document.getElementById('lblCancelPrefix').checked : true,
         lblShowWithoutGstText: document.getElementById('lblShowWithoutGstText') ? document.getElementById('lblShowWithoutGstText').checked : true,
         lblShowWithGstText: document.getElementById('lblShowWithGstText') ? document.getElementById('lblShowWithGstText').checked : true,
+        lblShowRoomBaseRow: document.getElementById('lblShowRoomBaseRow') ? document.getElementById('lblShowRoomBaseRow').checked : true,
+        lblShowFoodBaseRow: document.getElementById('lblShowFoodBaseRow') ? document.getElementById('lblShowFoodBaseRow').checked : true,
+        lblShowSrvBaseRow: document.getElementById('lblShowSrvBaseRow') ? document.getElementById('lblShowSrvBaseRow').checked : true,
+        lblShowCancelBaseRow: document.getElementById('lblShowCancelBaseRow') ? document.getElementById('lblShowCancelBaseRow').checked : true,
+        lblShowRoomTotalGstRow: document.getElementById('lblShowRoomTotalGstRow') ? document.getElementById('lblShowRoomTotalGstRow').checked : true,
+        lblShowFoodTotalGstRow: document.getElementById('lblShowFoodTotalGstRow') ? document.getElementById('lblShowFoodTotalGstRow').checked : true,
+        lblShowSrvTotalGstRow: document.getElementById('lblShowSrvTotalGstRow') ? document.getElementById('lblShowSrvTotalGstRow').checked : true,
+        lblShowCancelTotalGstRow: document.getElementById('lblShowCancelTotalGstRow') ? document.getElementById('lblShowCancelTotalGstRow').checked : true,
         showFoodHeading: document.getElementById('showFoodHeading') ? document.getElementById('showFoodHeading').checked : false,
         foodHeadingText: document.getElementById('foodHeadingText') ? document.getElementById('foodHeadingText').value : 'Food & Beverages',
         showFoodPrefix: document.getElementById('showFoodPrefix') ? document.getElementById('showFoodPrefix').checked : true,
@@ -5622,10 +5660,10 @@
           </div>
           <div class="w-full sm:w-auto min-w-[225px] max-w-[320px] ml-auto shrink-0 space-y-0.5">
             ${m.showRoomTariffOnBill !== false ? `
-            <div class="flex justify-end gap-3" style="${roomCss}">
+            ${d.lblShowRoomBaseRow !== false ? `<div class="flex justify-end gap-3" style="${roomCss}">
               <span class="text-right">Total Room Charges${_tWithout}:</span>
               <span class="${fwSemi} w-[84px] text-right tabular-nums">₹${m.baseExclTax.toFixed(2)}</span>
-            </div>
+            </div>` : ''}
             <div class="flex justify-end gap-3" style="${cgstCss}">
               <span class="text-right">${_pRoom}CGST (${m.cgstPct}%):</span>
               <span class="${fwSemi} w-[84px] text-right tabular-nums">₹${m.cgstAmt.toFixed(2)}</span>
@@ -5634,10 +5672,10 @@
               <span class="text-right">${_pRoom}SGST (${m.sgstPct}%):</span>
               <span class="${fwSemi} w-[84px] text-right tabular-nums">₹${m.sgstAmt.toFixed(2)}</span>
             </div>
-            <div class="flex justify-end gap-3" style="${totalsCss}">
+            ${d.lblShowRoomTotalGstRow !== false ? `<div class="flex justify-end gap-3" style="${totalsCss}">
               <span class="text-right">Total ${_pRoom}GST:</span>
               <span class="${fwSemi} w-[84px] text-right tabular-nums">₹${m.totalRoomTax.toFixed(2)}</span>
-            </div>
+            </div>` : ''}
             <div class="flex justify-end gap-3 ${fw} border-t border-slate-200 pt-0.5" style="${roomCss}">
               <span class="text-right">Total Room Charges${_tWith}:</span>
               <span class="w-[84px] text-right tabular-nums">₹${m.totalRoomIncl.toFixed(2)}</span>
@@ -5645,10 +5683,10 @@
             ` : ''}
 
             ${(m.foodSub > 0 || m.foodTax > 0) ? `
-            <div class="flex justify-end gap-3 border-t border-slate-200 pt-0.5 mt-0.5" style="${foodCss}">
+            ${d.lblShowFoodBaseRow !== false ? `<div class="flex justify-end gap-3 border-t border-slate-200 pt-0.5 mt-0.5" style="${foodCss}">
               <span class="text-right">Food Charges${_tWithout}:</span>
               <span class="${fwSemi} w-[84px] text-right tabular-nums">₹${m.foodSub.toFixed(2)}</span>
-            </div>
+            </div>` : `<div class="border-t border-slate-200 pt-0.5 mt-0.5"></div>`}
             <div class="flex justify-end gap-3" style="${cgstCss}">
               <span class="text-right">${_pFood}CGST (${m.foodCgstPct}%):</span>
               <span class="${fwSemi} w-[84px] text-right tabular-nums">₹${m.foodCgstAmt.toFixed(2)}</span>
@@ -5657,10 +5695,10 @@
               <span class="text-right">${_pFood}SGST (${m.foodSgstPct}%):</span>
               <span class="${fwSemi} w-[84px] text-right tabular-nums">₹${m.foodSgstAmt.toFixed(2)}</span>
             </div>
-            <div class="flex justify-end gap-3" style="${foodCss}">
+            ${d.lblShowFoodTotalGstRow !== false ? `<div class="flex justify-end gap-3" style="${foodCss}">
               <span class="text-right">Total ${_pFood}GST:</span>
               <span class="${fwSemi} w-[84px] text-right tabular-nums">₹${m.foodTax.toFixed(2)}</span>
-            </div>
+            </div>` : ''}
             <div class="flex justify-end gap-3 ${fw} border-t border-slate-200 pt-0.5" style="${foodCss}">
               <span class="text-right">Food Total${_tWith}:</span>
               <span class="w-[84px] text-right tabular-nums">₹${m.foodWithTax.toFixed(2)}</span>
@@ -5668,10 +5706,10 @@
             ` : ''}
 
             ${(m.srvSub > 0 || m.srvTax > 0) ? `
-            <div class="flex justify-end gap-3 border-t border-slate-200 pt-0.5 mt-0.5" style="${srvCss}">
+            ${d.lblShowSrvBaseRow !== false ? `<div class="flex justify-end gap-3 border-t border-slate-200 pt-0.5 mt-0.5" style="${srvCss}">
               <span class="text-right">Extra Services${_tWithout}:</span>
               <span class="${fwSemi} w-[84px] text-right tabular-nums">₹${m.srvSub.toFixed(2)}</span>
-            </div>
+            </div>` : `<div class="border-t border-slate-200 pt-0.5 mt-0.5"></div>`}
             ${hasSrvGst ? `
             <div class="flex justify-end gap-3" style="${cgstCss}">
               <span class="text-right">${_pSrv}CGST (${m.srvCgstPct}%):</span>
@@ -5681,10 +5719,10 @@
               <span class="text-right">${_pSrv}SGST (${m.srvSgstPct}%):</span>
               <span class="${fwSemi} w-[84px] text-right tabular-nums">₹${m.srvSgstAmt.toFixed(2)}</span>
             </div>
-            <div class="flex justify-end gap-3" style="${srvCss}">
+            ${d.lblShowSrvTotalGstRow !== false ? `<div class="flex justify-end gap-3" style="${srvCss}">
               <span class="text-right">Total ${_pSrv}GST:</span>
               <span class="${fwSemi} w-[84px] text-right tabular-nums">₹${m.srvTax.toFixed(2)}</span>
-            </div>
+            </div>` : ''}
             ` : ''}
             <div class="flex justify-end gap-3 ${fw} border-t border-slate-200 pt-0.5" style="${srvCss}">
               <span class="text-right">Extra Services Total${hasSrvGst ? _tWith : _tWithout}:</span>
@@ -5693,10 +5731,10 @@
             ` : ''}
 
             ${(m.cancelEnabled && m.cancelWithTax > 0) ? `
-            <div class="flex justify-end gap-3 border-t border-slate-200 pt-0.5 mt-0.5" style="${srvCss}">
+            ${d.lblShowCancelBaseRow !== false ? `<div class="flex justify-end gap-3 border-t border-slate-200 pt-0.5 mt-0.5" style="${srvCss}">
               <span class="text-right">Cancellation Charges${_tWithout}:</span>
               <span class="${fwSemi} w-[84px] text-right tabular-nums">₹${m.cancelSub.toFixed(2)}</span>
-            </div>
+            </div>` : `<div class="border-t border-slate-200 pt-0.5 mt-0.5"></div>`}
             ${m.cancelTax > 0 ? `
             <div class="flex justify-end gap-3" style="${cgstCss}">
               <span class="text-right">${_pCancel}CGST (${m.cancelCgstPct}%):</span>
@@ -5706,10 +5744,10 @@
               <span class="text-right">${_pCancel}SGST (${m.cancelSgstPct}%):</span>
               <span class="${fwSemi} w-[84px] text-right tabular-nums">₹${m.cancelSgstAmt.toFixed(2)}</span>
             </div>
-            <div class="flex justify-end gap-3" style="${srvCss}">
+            ${d.lblShowCancelTotalGstRow !== false ? `<div class="flex justify-end gap-3" style="${srvCss}">
               <span class="text-right">Total ${_pCancel}GST:</span>
               <span class="${fwSemi} w-[84px] text-right tabular-nums">₹${m.cancelTax.toFixed(2)}</span>
-            </div>
+            </div>` : ''}
             ` : ''}
             <div class="flex justify-end gap-3 ${fw} border-t border-slate-200 pt-0.5" style="${srvCss}">
               <span class="text-right">Cancellation Total${m.cancelTax > 0 ? _tWith : _tWithout}:</span>
