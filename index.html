@@ -6070,6 +6070,7 @@
       } else {
         records.push(data);
       }
+      records = sortRecordsByInvoiceSerial(records);
       saveRecordsToStorage();
 
       // Auto-sync linked Room Booking entry so Invoice No., Food, Services, Total Received & Guest Status update automatically
@@ -6430,6 +6431,22 @@
       if (sortedFys.includes(curVal)) sel.value = curVal;
     }
 
+    function sortRecordsByInvoiceSerial(list) {
+      return [...(list || [])].sort((a, b) => {
+        const fyA = getFinancialYear(a.invoiceDate || a.checkIn) || '';
+        const fyB = getFinancialYear(b.invoiceDate || b.checkIn) || '';
+        if (fyA !== fyB) return fyA.localeCompare(fyB);
+        const invA = String(a.invoiceNo || '').trim();
+        const invB = String(b.invoiceNo || '').trim();
+        const mA = invA.match(/(\d+)\s*$/);
+        const mB = invB.match(/(\d+)\s*$/);
+        const numA = mA ? parseInt(mA[1], 10) : Number.MAX_SAFE_INTEGER;
+        const numB = mB ? parseInt(mB[1], 10) : Number.MAX_SAFE_INTEGER;
+        if (numA !== numB) return numA - numB;
+        return invA.localeCompare(invB, undefined, { numeric: true, sensitivity: 'base' });
+      });
+    }
+
     function getFilteredMainRecordsList() {
       const searchQ = (document.getElementById('tableSearch')?.value || '').toLowerCase().trim();
       const dateFilter = document.getElementById('bookingDateFilter')?.value || '';
@@ -6488,7 +6505,7 @@
         return matchesCat && matchesSearch && matchesDate && matchesFy && matchesMonth;
       });
 
-      return sortBookingsOrRecordsList(filtered, 'checkin_asc', false);
+      return sortRecordsByInvoiceSerial(filtered);
     }
 
     function renderRecordsTable() {
