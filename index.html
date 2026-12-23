@@ -639,6 +639,13 @@
                 <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="lblShowCancelBaseRow" checked onchange="updateLivePreview()" class="accent-sky-600" /> Cancellation</label>
               </div>
               <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 font-semibold text-slate-800 pt-1 border-t border-slate-200">
+                <span class="text-[10px] font-bold text-slate-500 uppercase">Base Row Name:</span>
+                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="lblShowRoomBaseName" checked onchange="updateLivePreview()" class="accent-violet-600" /> Room</label>
+                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="lblShowFoodBaseName" checked onchange="updateLivePreview()" class="accent-violet-600" /> Food</label>
+                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="lblShowSrvBaseName" checked onchange="updateLivePreview()" class="accent-violet-600" /> Services</label>
+                <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="lblShowCancelBaseName" checked onchange="updateLivePreview()" class="accent-violet-600" /> Cancellation</label>
+              </div>
+              <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 font-semibold text-slate-800 pt-1 border-t border-slate-200">
                 <span class="text-[10px] font-bold text-slate-500 uppercase">Show Total GST Row:</span>
                 <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="lblShowRoomTotalGstRow" checked onchange="updateLivePreview()" class="accent-amber-600" /> Room</label>
                 <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" id="lblShowFoodTotalGstRow" checked onchange="updateLivePreview()" class="accent-amber-600" /> Food</label>
@@ -3893,6 +3900,10 @@
       if (document.getElementById('lblShowFoodBaseRow')) document.getElementById('lblShowFoodBaseRow').checked = true;
       if (document.getElementById('lblShowSrvBaseRow')) document.getElementById('lblShowSrvBaseRow').checked = true;
       if (document.getElementById('lblShowCancelBaseRow')) document.getElementById('lblShowCancelBaseRow').checked = true;
+      if (document.getElementById('lblShowRoomBaseName')) document.getElementById('lblShowRoomBaseName').checked = true;
+      if (document.getElementById('lblShowFoodBaseName')) document.getElementById('lblShowFoodBaseName').checked = true;
+      if (document.getElementById('lblShowSrvBaseName')) document.getElementById('lblShowSrvBaseName').checked = true;
+      if (document.getElementById('lblShowCancelBaseName')) document.getElementById('lblShowCancelBaseName').checked = true;
       if (document.getElementById('lblShowRoomTotalGstRow')) document.getElementById('lblShowRoomTotalGstRow').checked = true;
       if (document.getElementById('lblShowFoodTotalGstRow')) document.getElementById('lblShowFoodTotalGstRow').checked = true;
       if (document.getElementById('lblShowSrvTotalGstRow')) document.getElementById('lblShowSrvTotalGstRow').checked = true;
@@ -4000,6 +4011,10 @@
       if (document.getElementById('lblShowFoodBaseRow')) document.getElementById('lblShowFoodBaseRow').checked = rec.lblShowFoodBaseRow !== false;
       if (document.getElementById('lblShowSrvBaseRow')) document.getElementById('lblShowSrvBaseRow').checked = rec.lblShowSrvBaseRow !== false;
       if (document.getElementById('lblShowCancelBaseRow')) document.getElementById('lblShowCancelBaseRow').checked = rec.lblShowCancelBaseRow !== false;
+      if (document.getElementById('lblShowRoomBaseName')) document.getElementById('lblShowRoomBaseName').checked = rec.lblShowRoomBaseName !== false;
+      if (document.getElementById('lblShowFoodBaseName')) document.getElementById('lblShowFoodBaseName').checked = rec.lblShowFoodBaseName !== false;
+      if (document.getElementById('lblShowSrvBaseName')) document.getElementById('lblShowSrvBaseName').checked = rec.lblShowSrvBaseName !== false;
+      if (document.getElementById('lblShowCancelBaseName')) document.getElementById('lblShowCancelBaseName').checked = rec.lblShowCancelBaseName !== false;
       if (document.getElementById('lblShowRoomTotalGstRow')) document.getElementById('lblShowRoomTotalGstRow').checked = rec.lblShowRoomTotalGstRow !== false;
       if (document.getElementById('lblShowFoodTotalGstRow')) document.getElementById('lblShowFoodTotalGstRow').checked = rec.lblShowFoodTotalGstRow !== false;
       if (document.getElementById('lblShowSrvTotalGstRow')) document.getElementById('lblShowSrvTotalGstRow').checked = rec.lblShowSrvTotalGstRow !== false;
@@ -4880,6 +4895,10 @@
         lblShowFoodBaseRow: document.getElementById('lblShowFoodBaseRow') ? document.getElementById('lblShowFoodBaseRow').checked : true,
         lblShowSrvBaseRow: document.getElementById('lblShowSrvBaseRow') ? document.getElementById('lblShowSrvBaseRow').checked : true,
         lblShowCancelBaseRow: document.getElementById('lblShowCancelBaseRow') ? document.getElementById('lblShowCancelBaseRow').checked : true,
+        lblShowRoomBaseName: document.getElementById('lblShowRoomBaseName') ? document.getElementById('lblShowRoomBaseName').checked : true,
+        lblShowFoodBaseName: document.getElementById('lblShowFoodBaseName') ? document.getElementById('lblShowFoodBaseName').checked : true,
+        lblShowSrvBaseName: document.getElementById('lblShowSrvBaseName') ? document.getElementById('lblShowSrvBaseName').checked : true,
+        lblShowCancelBaseName: document.getElementById('lblShowCancelBaseName') ? document.getElementById('lblShowCancelBaseName').checked : true,
         lblShowRoomTotalGstRow: document.getElementById('lblShowRoomTotalGstRow') ? document.getElementById('lblShowRoomTotalGstRow').checked : true,
         lblShowFoodTotalGstRow: document.getElementById('lblShowFoodTotalGstRow') ? document.getElementById('lblShowFoodTotalGstRow').checked : true,
         lblShowSrvTotalGstRow: document.getElementById('lblShowSrvTotalGstRow') ? document.getElementById('lblShowSrvTotalGstRow').checked : true,
@@ -5650,6 +5669,11 @@
       const _pSrv = d.lblSrvPrefix !== false ? 'Services ' : '';
       const _pCancel = d.lblCancelPrefix !== false ? 'Cancellation ' : '';
       const _tWithout = d.lblShowWithoutGstText !== false ? ' (Without GST)' : '';
+      const _tWithoutBare = d.lblShowWithoutGstText !== false ? 'Without GST' : 'Amount';
+      const _lblRoomBase = d.lblShowRoomBaseName !== false ? `Total Room Charges${_tWithout}:` : `${_tWithoutBare}:`;
+      const _lblFoodBase = d.lblShowFoodBaseName !== false ? `Food Charges${_tWithout}:` : `${_tWithoutBare}:`;
+      const _lblSrvBase = d.lblShowSrvBaseName !== false ? `Extra Services${_tWithout}:` : `${_tWithoutBare}:`;
+      const _lblCancelBase = d.lblShowCancelBaseName !== false ? `Cancellation Charges${_tWithout}:` : `${_tWithoutBare}:`;
       const _tWith = d.lblShowWithGstText !== false ? ' (With GST)' : '';
       const _swAdvLine = m.advance > 0 || Boolean(d.showZeroAdvanceOnBill);
 
@@ -5661,7 +5685,7 @@
           <div class="w-full sm:w-auto min-w-[225px] max-w-[320px] ml-auto shrink-0 space-y-0.5">
             ${m.showRoomTariffOnBill !== false ? `
             ${d.lblShowRoomBaseRow !== false ? `<div class="flex justify-end gap-3" style="${roomCss}">
-              <span class="text-right">Total Room Charges${_tWithout}:</span>
+              <span class="text-right">${_lblRoomBase}</span>
               <span class="${fwSemi} w-[84px] text-right tabular-nums">₹${m.baseExclTax.toFixed(2)}</span>
             </div>` : ''}
             <div class="flex justify-end gap-3" style="${cgstCss}">
@@ -5684,7 +5708,7 @@
 
             ${(m.foodSub > 0 || m.foodTax > 0) ? `
             ${d.lblShowFoodBaseRow !== false ? `<div class="flex justify-end gap-3 border-t border-slate-200 pt-0.5 mt-0.5" style="${foodCss}">
-              <span class="text-right">Food Charges${_tWithout}:</span>
+              <span class="text-right">${_lblFoodBase}</span>
               <span class="${fwSemi} w-[84px] text-right tabular-nums">₹${m.foodSub.toFixed(2)}</span>
             </div>` : `<div class="border-t border-slate-200 pt-0.5 mt-0.5"></div>`}
             <div class="flex justify-end gap-3" style="${cgstCss}">
@@ -5707,7 +5731,7 @@
 
             ${(m.srvSub > 0 || m.srvTax > 0) ? `
             ${d.lblShowSrvBaseRow !== false ? `<div class="flex justify-end gap-3 border-t border-slate-200 pt-0.5 mt-0.5" style="${srvCss}">
-              <span class="text-right">Extra Services${_tWithout}:</span>
+              <span class="text-right">${_lblSrvBase}</span>
               <span class="${fwSemi} w-[84px] text-right tabular-nums">₹${m.srvSub.toFixed(2)}</span>
             </div>` : `<div class="border-t border-slate-200 pt-0.5 mt-0.5"></div>`}
             ${hasSrvGst ? `
@@ -5732,7 +5756,7 @@
 
             ${(m.cancelEnabled && m.cancelWithTax > 0) ? `
             ${d.lblShowCancelBaseRow !== false ? `<div class="flex justify-end gap-3 border-t border-slate-200 pt-0.5 mt-0.5" style="${srvCss}">
-              <span class="text-right">Cancellation Charges${_tWithout}:</span>
+              <span class="text-right">${_lblCancelBase}</span>
               <span class="${fwSemi} w-[84px] text-right tabular-nums">₹${m.cancelSub.toFixed(2)}</span>
             </div>` : `<div class="border-t border-slate-200 pt-0.5 mt-0.5"></div>`}
             ${m.cancelTax > 0 ? `
